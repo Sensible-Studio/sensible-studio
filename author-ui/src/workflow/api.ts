@@ -130,6 +130,8 @@ export interface WorkItemInfo {
   comment?: string;
   failure?: string;
   delegatedFrom?: string;
+  /** The users the step is also shown to. */
+  sharedWith?: string[];
   /** When the step times out (steps with a timeout). */
   dueTime?: string | null;
   /** The workflow stage of the step. */
@@ -206,6 +208,12 @@ export interface WorkflowClient {
   inbox(): Promise<InboxEntry[]>;
   complete(item: string, route?: string, comment?: string): Promise<void>;
   delegate(item: string, assignee: string): Promise<void>;
+  /** Shows a waiting step to these users too (none: to nobody else any more). */
+  share?(item: string, users: string[]): Promise<void>;
+  /** Takes a step that is shared with the user or given to one of their groups. */
+  take?(item: string): Promise<void>;
+  /** Gives a step back to who had it before it was taken or handed on. */
+  giveBack?(item: string): Promise<void>;
   terminate(id: string): Promise<void>;
   suspend(id: string): Promise<void>;
   resume(id: string): Promise<void>;
@@ -288,6 +296,15 @@ export class HttpWorkflowClient implements WorkflowClient {
   };
   delegate = async (item: string, assignee: string) => {
     await call('POST', [['op', 'delegate'], ['item', item], ['assignee', assignee]]);
+  };
+  share = async (item: string, users: string[]) => {
+    await call('POST', [['op', 'share'], ['item', item], ...(users.length ? users.map((u): [string, string] => ['user', u]) : ([['user', '']] as [string, string][]))]);
+  };
+  take = async (item: string) => {
+    await call('POST', [['op', 'take'], ['item', item]]);
+  };
+  giveBack = async (item: string) => {
+    await call('POST', [['op', 'giveBack'], ['item', item]]);
   };
   terminate = async (id: string) => {
     await call('POST', [['op', 'terminate'], ['id', id]]);

@@ -12,6 +12,12 @@ import com.adobe.granite.workflow.model.WorkflowModel;
 /** A running (or finished) workflow instance. */
 public interface Workflow extends com.adobe.granite.workflow.HasMetaData {
 
+    /** The states {@link #getState()} names. */
+    enum State {
+        RUNNING, COMPLETED, SUSPENDED, ABORTED
+    }
+
+
     /** @return the instance path, e.g. {@code /var/workflow/instances/server0/2026-10-17/my_model_1} */
     String getId();
 

@@ -178,6 +178,48 @@ final class Objects {
         }
 
         @Override
+        public com.adobe.granite.workflow.exec.Status getStatus() {
+            String s = item.getValueMap().get("status", "");
+            return Engine.ITEM_COMPLETED.equals(s) ? com.adobe.granite.workflow.exec.Status.COMPLETE
+                    : Engine.ITEM_ACTIVE.equals(s) || Engine.ITEM_FAILED.equals(s) ? com.adobe.granite.workflow.exec.Status.ACTIVE
+                            : com.adobe.granite.workflow.exec.Status.TERMINATED;
+        }
+
+        @Override
+        public Date getProgressBeginTime() {
+            return date(item.getValueMap(), "progressBeginTime");
+        }
+
+        @Override
+        public void setProgressBeginTime(Date progressBeginTime) {
+            ModifiableValueMap vm = item.adaptTo(ModifiableValueMap.class);
+            if (vm == null) {
+                throw new IllegalStateException("The step cannot be changed here");
+            }
+            if (progressBeginTime == null) {
+                vm.remove("progressBeginTime");
+            } else {
+                Calendar c = Calendar.getInstance();
+                c.setTime(progressBeginTime);
+                vm.put("progressBeginTime", c);
+            }
+        }
+
+        @Override
+        public com.adobe.granite.workflow.exec.InboxItem.Priority getPriority() {
+            return com.adobe.granite.workflow.exec.InboxItem.Priority.getPriority(item.getValueMap().get("priority", 0L));
+        }
+
+        @Override
+        public void setPriority(com.adobe.granite.workflow.exec.InboxItem.Priority priority) {
+            ModifiableValueMap vm = item.adaptTo(ModifiableValueMap.class);
+            if (vm == null) {
+                throw new IllegalStateException("The step cannot be changed here");
+            }
+            vm.put("priority", priority == null ? 0L : priority.getPriorityValue());
+        }
+
+        @Override
         public void setDueTime(Date dueTime) {
             ModifiableValueMap vm = item.adaptTo(ModifiableValueMap.class);
             if (vm == null) {
@@ -546,7 +588,7 @@ final class Objects {
                 }
                 for (Resource i : Engine.items(r)) {
                     ValueMap iv = i.getValueMap();
-                    if (Engine.ITEM_ACTIVE.equals(iv.get("status", "")) && me.contains(iv.get("assignee", ""))) {
+                    if (Engine.ITEM_ACTIVE.equals(iv.get("status", "")) && Instances.forMe(iv, me)) {
                         out.add(new ItemImpl(rr, Engine.modelOf(r), i)); // with its model: getNode() answered null
                     }
                 }
@@ -802,10 +844,73 @@ final class Objects {
         @Override
         public WorkflowModel getModel(String id, String version) throws WorkflowException {
             WorkflowModel model = getModel(id);
-            if (version != null && !version.equals(model.getVersion())) {
-                throw new WorkflowException("Version " + version + " of " + id + " is not kept; it is at " + model.getVersion());
+            if (version == null || version.equals(model.getVersion())) {
+                return model;
             }
-            return model;
+            RuntimeModel kept = ModelStore.version(reader(), id, version);
+            if (kept == null) {
+                throw new com.adobe.granite.workflow.model.VersionException(
+                        "Version " + version + " of " + id + " is not kept; it is at " + model.getVersion());
+            }
+            return kept;
+        }
+
+        @Override
+        public com.adobe.granite.workflow.collection.util.ResultSet<com.adobe.granite.workflow.exec.InboxItem> getActiveInboxItems(long start,
+                long limit, com.adobe.granite.workflow.exec.filter.InboxItemFilter filter) {
+            return getActiveInboxItems(start, limit, null, filter);
+        }
+
+        @Override
+        public com.adobe.granite.workflow.collection.util.ResultSet<com.adobe.granite.workflow.exec.InboxItem> getActiveInboxItems(long start,
+                long limit, String itemSubType, com.adobe.granite.workflow.exec.filter.InboxItemFilter filter) {
+            List<com.adobe.granite.workflow.exec.InboxItem> kept = new ArrayList<>();
+            for (WorkItem i : getActiveWorkItems()) {
+                if ((itemSubType == null || itemSubType.equals(i.getItemSubType())) && (filter == null || filter.doInclude(i))) {
+                    kept.add(i);
+                }
+            }
+            return page(kept.toArray(new com.adobe.granite.workflow.exec.InboxItem[0]), start, limit);
+        }
+
+        @Override
+        public void share(com.adobe.granite.workflow.exec.InboxItem item, java.util.Set<String> userIds) throws WorkflowException {
+            service().share(resolver, item.getId(), userIds);
+        }
+
+        @Override
+        public void lock(com.adobe.granite.workflow.exec.InboxItem item) throws WorkflowException {
+            service().take(resolver, item.getId());
+        }
+
+        @Override
+        public void returnItem(com.adobe.granite.workflow.exec.InboxItem item) throws WorkflowException {
+            service().giveBack(resolver, item.getId());
+        }
+
+        @Override
+        public java.util.Set<String> getUsersExplicitlySharingItems() {
+            java.util.Set<String> out = new java.util.TreeSet<>();
+            ResourceResolver rr = reader();
+            String me = resolver.getUserID();
+            for (Resource r : Instances.all(rr)) {
+                if (!Engine.STATUS_RUNNING.equals(r.getValueMap().get("status", ""))) {
+                    continue;
+                }
+                for (Resource i : Engine.items(r)) {
+                    ValueMap iv = i.getValueMap();
+                    String[] shared = iv.get("sharedWith", String[].class);
+                    if (Engine.ITEM_ACTIVE.equals(iv.get("status", "")) && shared != null && java.util.Arrays.asList(shared).contains(me)) {
+                        out.add(iv.get("sharedBy", iv.get("assignee", "")));
+                    }
+                }
+            }
+            return out.isEmpty() ? null : out;
+        }
+
+        @Override
+        public java.util.Set<String> getUsersSharingInbox() {
+            return null; // no such setting here: items are shared one by one
         }
 
         @Override

@@ -190,6 +190,13 @@ final class Legacy {
         if (value == null) {
             return null;
         }
+        if (value instanceof java.util.Set) {
+            java.util.Set<Object> out = new java.util.LinkedHashSet<>();
+            for (Object o : (java.util.Set<?>) value) {
+                out.add(carry(o, from, to, null));
+            }
+            return out;
+        }
         if (value instanceof List && !(value instanceof java.util.Map)) {
             List<Object> out = new ArrayList<>();
             for (Object o : (List<?>) value) {
@@ -219,6 +226,19 @@ final class Legacy {
                 Array.set(out, i, carry(Array.get(value, i), from, to, wanted.getComponentType()));
             }
             return out;
+        }
+        if (value instanceof Enum) {
+            Class<?> type = ((Enum<?>) value).getDeclaringClass();
+            if (type.getName().startsWith(from + ".")) {
+                try {
+                    @SuppressWarnings({"unchecked", "rawtypes"})
+                    Object same = Enum.valueOf((Class) Class.forName(to + type.getName().substring(from.length()), false, API), ((Enum<?>) value).name());
+                    return same;
+                } catch (ClassNotFoundException | IllegalArgumentException e) {
+                    return value;
+                }
+            }
+            return value;
         }
         if (value.getClass().isArray() || value instanceof CharSequence || value instanceof Number || value instanceof Boolean) {
             return value;

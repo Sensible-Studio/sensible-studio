@@ -63,6 +63,9 @@ public final class Steps {
             wf.put("qa.visits", visits);
             vm.put("qaVisits", visits);
             vm.put("qaTitle", String.valueOf(item.getWorkflow().getMetaDataMap().get("workflowTitle", "")));
+            // a variable of the model, when it has one
+            vm.put("qaVar", String.valueOf(wf.get("qaVar", "")));
+            vm.put("qaStatus", item.getStatus() + "/" + item.getPriority());
         }
     }
 

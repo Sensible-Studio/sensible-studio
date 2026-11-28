@@ -119,6 +119,29 @@ public interface WorkflowSession extends Adaptable {
     com.adobe.granite.workflow.collection.util.ResultSet<WorkflowModel> getModels(long start, long limit,
             com.adobe.granite.workflow.model.WorkflowModelFilter filter) throws WorkflowException;
 
+    /** The waiting items of the session's user, one page of them. */
+    com.adobe.granite.workflow.collection.util.ResultSet<com.adobe.granite.workflow.exec.InboxItem> getActiveInboxItems(long start, long limit,
+            com.adobe.granite.workflow.exec.filter.InboxItemFilter filter) throws WorkflowException;
+
+    /** The same, of one sub type only. */
+    com.adobe.granite.workflow.collection.util.ResultSet<com.adobe.granite.workflow.exec.InboxItem> getActiveInboxItems(long start, long limit,
+            String itemSubType, com.adobe.granite.workflow.exec.filter.InboxItemFilter filter) throws WorkflowException;
+
+    /** Shows a waiting item to these users too: it is in their Inbox, and one of them may take it with {@link #lock}. */
+    void share(com.adobe.granite.workflow.exec.InboxItem item, java.util.Set<String> userIds) throws WorkflowException;
+
+    /** Takes an item that is shared with the session's user (or given to one of their groups): it is theirs from then on. */
+    void lock(com.adobe.granite.workflow.exec.InboxItem item) throws WorkflowException;
+
+    /** Gives an item back to who had it before it was taken or handed on. */
+    void returnItem(com.adobe.granite.workflow.exec.InboxItem item) throws WorkflowException;
+
+    /** Who shares items with the session's user; {@code null} when nobody does. */
+    java.util.Set<String> getUsersExplicitlySharingItems();
+
+    /** Who shares their whole Inbox with the session's user; {@code null} when nobody does (there is no such setting here). */
+    java.util.Set<String> getUsersSharingInbox();
+
     /** Whether the session's user is an administrator of workflows. */
     boolean isSuperuser();
 

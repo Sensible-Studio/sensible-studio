@@ -150,6 +150,10 @@ def cleanup():
         if m["name"].startswith("zz-"):
             wf("deleteModel", path=m.get("designPath") or "")
             rm("/var/workflow/models/" + m["name"])
+    kept = get("/var/workflow/versions.1.json")
+    for k in kept if isinstance(kept, dict) else []:
+        if k.startswith("zz-"):
+            rm("/var/workflow/versions/" + k)
     for k in get(HOME + ".1.json"):
         if k.startswith("zz-"):
             rm(f"{HOME}/{k}")

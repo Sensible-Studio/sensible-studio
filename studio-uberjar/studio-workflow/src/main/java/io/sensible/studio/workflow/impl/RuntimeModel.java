@@ -33,6 +33,7 @@ final class RuntimeModel implements WorkflowModel {
     final Meta metaData = new Meta();
     final Map<String, Node> nodes = new LinkedHashMap<>();
     final List<Transition> transitions = new ArrayList<>();
+    final Map<String, Variable> variables = new LinkedHashMap<>();
 
     RuntimeModel(String id) {
         this.id = id;
@@ -72,6 +73,20 @@ final class RuntimeModel implements WorkflowModel {
                 Node node = new Node(n.getName(), nv.get("type", WorkflowNode.TYPE_PROCESS), nv.get("title", n.getName()),
                         nv.get("description", String.class), Meta.of(n.getChild("metaData")));
                 m.nodes.put(node.id, node);
+            }
+        }
+        Resource vars = model.getChild("variables");
+        if (vars != null) {
+            for (Resource v : vars.getChildren()) {
+                ValueMap vv = v.getValueMap();
+                Variable var = new Variable(vv.get("name", v.getName()), vv.get("type", "java.lang.String"));
+                var.subType = vv.get("subType", String.class);
+                var.description = vv.get("description", String.class);
+                var.defaultValue = vv.get("defaultValue");
+                for (Map.Entry<String, Object> e : Meta.of(v.getChild("additional")).entrySet()) {
+                    var.additional.put(e.getKey(), String.valueOf(e.getValue()));
+                }
+                m.variables.put(var.name, var);
             }
         }
         Resource transitions = model.getChild("transitions");
@@ -116,6 +131,20 @@ final class RuntimeModel implements WorkflowModel {
             ts.add(j);
         }
         out.put("transitions", ts);
+        if (!variables.isEmpty()) {
+            List<Map<String, Object>> vs = new ArrayList<>();
+            for (Variable v : variables.values()) {
+                Map<String, Object> j = new LinkedHashMap<>();
+                j.put("name", v.name);
+                j.put("type", v.type);
+                j.put("subType", v.subType);
+                j.put("description", v.description);
+                j.put("defaultValue", v.defaultValue);
+                j.put("additionalProperties", v.additional);
+                vs.add(j);
+            }
+            out.put("variables", vs);
+        }
         return out;
     }
 
@@ -224,6 +253,91 @@ final class RuntimeModel implements WorkflowModel {
             }
         }
         built = true;
+    }
+
+    @Override
+    public Map<String, com.adobe.granite.workflow.model.VariableTemplate> getVariableTemplates() {
+        return new LinkedHashMap<>(variables);
+    }
+
+    @Override
+    public com.adobe.granite.workflow.model.VariableTemplate createVariableTemplate(String name, String dataType) {
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("A variable needs a name");
+        }
+        built = true;
+        Variable v = new Variable(name.trim(), dataType == null ? "java.lang.String" : dataType);
+        variables.put(v.name, v);
+        return v;
+    }
+
+    static final class Variable implements com.adobe.granite.workflow.model.VariableTemplate {
+        String name;
+        String type;
+        String subType;
+        String description;
+        Object defaultValue;
+        final Map<String, String> additional = new LinkedHashMap<>();
+
+        Variable(String name, String type) {
+            this.name = name;
+            this.type = type;
+        }
+
+        @Override
+        public String getName() {
+            return name;
+        }
+
+        @Override
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String getType() {
+            return type;
+        }
+
+        @Override
+        public void setType(String type) {
+            this.type = type;
+        }
+
+        @Override
+        public String getSubType() {
+            return subType;
+        }
+
+        @Override
+        public void setSubType(String subType) {
+            this.subType = subType;
+        }
+
+        @Override
+        public String getDescription() {
+            return description;
+        }
+
+        @Override
+        public void setDescription(String description) {
+            this.description = description;
+        }
+
+        @Override
+        public Object getDefaultValue() {
+            return defaultValue;
+        }
+
+        @Override
+        public void setDefaultValue(Object defaultValue) {
+            this.defaultValue = defaultValue;
+        }
+
+        @Override
+        public Map<String, String> getAdditionalProperties() {
+            return additional;
+        }
     }
 
     @Override

@@ -29,6 +29,15 @@ public class ApiServlet extends SlingAllMethodsServlet {
 
     private static final long serialVersionUID = 1L;
 
+    @org.osgi.service.component.annotations.Reference
+    private transient com.adobe.granite.workflow.model.WorkflowModelSerializer serializer;
+
+    @org.osgi.service.component.annotations.Reference
+    private transient com.adobe.granite.workflow.PayloadMap payloads;
+
+    @org.osgi.service.component.annotations.Reference
+    private transient com.day.cq.workflow.PayloadMap oldPayloads;
+
     @Override
     protected void doPost(SlingHttpServletRequest request, SlingHttpServletResponse response) throws IOException {
         WorkflowSession session = request.getResourceResolver().adaptTo(WorkflowSession.class);
@@ -74,6 +83,9 @@ public class ApiServlet extends SlingAllMethodsServlet {
                     t.setTo(look);
                     model.createTransition(look, model.getEndNode(), null);
                     model.setDescription("Built in code");
+                    com.adobe.granite.workflow.model.VariableTemplate var = model.createVariableTemplate("qaVar", "java.lang.String");
+                    var.setDefaultValue("from the model");
+                    var.setDescription("A variable");
                     model.validate();
                     session.deployModel(model);
                     WorkflowModel stored = session.getModel(model.getId());
@@ -81,6 +93,90 @@ public class ApiServlet extends SlingAllMethodsServlet {
                             .append(stored.getTransitions().size()).append("\ndescription=").append(stored.getDescription());
                     break;
                 }
+                case "serialize": {
+                    // a model as text, and from that text a second model under another name
+                    WorkflowModel model = session.getModel(id);
+                    String text = serializer.serialize(model);
+                    WorkflowModel copy = serializer.deserialize(text.replace(id, request.getParameter("as")));
+                    copy.setTitle(model.getTitle() + " copy");
+                    session.deployModel(copy);
+                    WorkflowModel stored = session.getModel(request.getParameter("as"));
+                    out.append("type=").append(serializer.getType()).append('/').append(serializer.getMimeType());
+                    out.append("\nnodes=").append(stored.getNodes().size()).append("\ntransitions=").append(stored.getTransitions().size());
+                    out.append("\ntitle=").append(stored.getTitle()).append("\nvariables=").append(stored.getVariableTemplates().keySet());
+                    out.append("\ndefault=").append(stored.getVariableTemplates().get("qaVar").getDefaultValue());
+                    break;
+                }
+                case "versions": {
+                    // deployed again, changed: the version before is still to be had
+                    WorkflowModel model = session.getModel(id);
+                    String before = model.getVersion();
+                    int nodes = model.getNodes().size();
+                    com.adobe.granite.workflow.model.WorkflowNode extra = model.createNode("Extra", com.adobe.granite.workflow.model.WorkflowNode.TYPE_PARTICIPANT, null);
+                    extra.getMetaDataMap().put("PARTICIPANT", "administrators");
+                    for (com.adobe.granite.workflow.model.WorkflowTransition t : model.getTransitions()) {
+                        if (t.getTo().getId().equals(model.getEndNode().getId())) {
+                            t.setTo(extra);
+                        }
+                    }
+                    model.createTransition(extra, model.getEndNode(), null);
+                    session.deployModel(model);
+                    WorkflowModel now = session.getModel(id);
+                    out.append("before=").append(before).append("\nnow=").append(now.getVersion()).append("\nnodesNow=").append(now.getNodes().size() - nodes);
+                    out.append("\nkept=").append(session.getModel(id, before).getNodes().size() - nodes);
+                    try {
+                        session.getModel(id, "0.0.1");
+                        out.append("\nmissing=found");
+                    } catch (com.adobe.granite.workflow.model.VersionException e) {
+                        out.append("\nmissing=VersionException");
+                    }
+                    break;
+                }
+                case "payload": {
+                    String path = request.getParameter("path");
+                    out.append("in=").append(payloads.isInWorkflow(path, false)).append("\nflows=").append(payloads.getWorkflowInstances(path, false).size());
+                    out.append("\nold=").append(oldPayloads.isInWorkflow(path, true)).append('/').append(oldPayloads.getWorkflowInstances(path, true).size());
+                    for (Workflow w : payloads.getWorkflowInstances(path, false)) {
+                        out.append("\nflow=").append(w.getId()).append("\nstate=").append(Workflow.State.valueOf(w.getState())).append("\nmodel=")
+                                .append(w.getWorkflowModel().getTitle()).append("\npayload=").append(w.getWorkflowData().getPayload());
+                    }
+                    break;
+                }
+                case "inbox": {
+                    ResultSet<com.adobe.granite.workflow.exec.InboxItem> mine = session.getActiveInboxItems(0, 50, i -> i.getContentPath() != null
+                            && i.getContentPath().equals(request.getParameter("path")));
+                    out.append("mine=").append(mine.getTotalSize());
+                    for (com.adobe.granite.workflow.exec.InboxItem i : mine.getItems()) {
+                        out.append("\nitem=").append(i.getId()).append("\nassignee=").append(i.getCurrentAssignee()).append("\nstatus=").append(i.getStatus())
+                                .append("\npriority=").append(i.getPriority());
+                    }
+                    out.append("\nsharing=").append(session.getUsersExplicitlySharingItems()).append("\nwhole=").append(session.getUsersSharingInbox());
+                    break;
+                }
+                case "share":
+                    session.share(session.getWorkItem(id), new java.util.LinkedHashSet<>(java.util.Arrays.asList(request.getParameter("with").split(","))));
+                    out.append("shared=").append(request.getParameter("with"));
+                    break;
+                case "lock":
+                    session.lock(session.getWorkItem(id));
+                    out.append("assignee=").append(session.getWorkItem(id).getCurrentAssignee());
+                    break;
+                case "return":
+                    session.returnItem(session.getWorkItem(id));
+                    out.append("returned=").append(id);
+                    break;
+                case "priority": {
+                    // through the older API, to see the enums cross
+                    com.day.cq.workflow.exec.WorkItem item = old.getWorkItem(id);
+                    out.append("status=").append(item.getStatus() == com.day.cq.workflow.exec.Status.ACTIVE);
+                    out.append("\npriority=").append(item.getPriority());
+                    out.append("\nhigh=").append(com.adobe.granite.workflow.exec.InboxItem.Priority.getPriority(250)).append('/')
+                            .append(com.adobe.granite.workflow.exec.InboxItem.Priority.HIGH.getPriorityValue());
+                    break;
+                }
+                case "mail":
+                    out.append(MailSeen.last);
+                    break;
                 case "filters": {
                     String title = request.getParameter("title");
                     ResultSet<WorkItem> some = session.getActiveWorkItems(0, 10, item -> item.getNode() != null && title.equals(item.getNode().getTitle()));

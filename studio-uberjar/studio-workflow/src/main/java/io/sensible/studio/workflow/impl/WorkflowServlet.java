@@ -179,7 +179,7 @@ public class WorkflowServlet extends SlingAllMethodsServlet {
                     Map<String, Object> summary = null;
                     for (Resource item : Engine.items(i)) {
                         ValueMap iv = item.getValueMap();
-                        if (Engine.ITEM_ACTIVE.equals(iv.get("status", "")) && me.contains(iv.get("assignee", ""))) {
+                        if (Engine.ITEM_ACTIVE.equals(iv.get("status", "")) && Instances.forMe(iv, me)) {
                             if (summary == null) {
                                 summary = Instances.summary(i);
                             }
@@ -349,6 +349,23 @@ public class WorkflowServlet extends SlingAllMethodsServlet {
             case "retry":
                 service.retry(resolver, required(r, "item"));
                 return Collections.singletonMap("retried", r.getParameter("item"));
+            case "share": {
+                java.util.Set<String> with = new java.util.LinkedHashSet<>();
+                String[] users = r.getParameterValues("user");
+                for (String u : users == null ? new String[0] : users) {
+                    if (!u.trim().isEmpty()) {
+                        with.add(u.trim());
+                    }
+                }
+                service.share(resolver, required(r, "item"), with);
+                return Collections.singletonMap("shared", with);
+            }
+            case "take":
+                service.take(resolver, required(r, "item"));
+                return Collections.singletonMap("taken", r.getParameter("item"));
+            case "giveBack":
+                service.giveBack(resolver, required(r, "item"));
+                return Collections.singletonMap("returned", r.getParameter("item"));
             case "delegate":
                 service.delegate(resolver, required(r, "item"), r.getParameter("assignee"));
                 return Collections.singletonMap("delegated", r.getParameter("item"));

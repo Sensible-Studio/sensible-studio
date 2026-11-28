@@ -43,6 +43,12 @@ public interface WorkflowModel extends com.adobe.granite.workflow.HasMetaData {
     /** Whether the model can run: a start, an end, every step reachable and leading on, every step saying what it does. */
     void validate() throws ValidationException;
 
+    /** The variables of the model, by name. */
+    java.util.Map<String, VariableTemplate> getVariableTemplates();
+
+    /** A new variable; {@code dataType} is a Java class name. */
+    VariableTemplate createVariableTemplate(String name, String dataType);
+
     List<WorkflowNode> getNodes();
 
     WorkflowNode getNode(String id);

@@ -126,6 +126,7 @@ final class Instances {
         m.put("comment", iv.get("comment", String.class));
         m.put("failure", iv.get("failure", String.class));
         m.put("delegatedFrom", iv.get("delegatedFrom", String.class));
+        m.put("sharedWith", iv.get("sharedWith", String[].class));
         m.put("dueTime", ModelStore.iso(iv.get("dueTime", Calendar.class)));
         m.put("stage", iv.get("workflowStage", String.class));
         return m;
@@ -175,6 +176,15 @@ final class Instances {
         return out;
     }
 
+    /** Whether a step is one of {@code me}'s: given to them or one of their groups, or shared with them (the first of {@code me} is the user). */
+    static boolean forMe(ValueMap item, List<String> me) {
+        if (me.contains(item.get("assignee", ""))) {
+            return true;
+        }
+        String[] shared = item.get("sharedWith", String[].class);
+        return shared != null && !me.isEmpty() && java.util.Arrays.asList(shared).contains(me.get(0));
+    }
+
     /** Whether one of {@code me} started the instance or has a step of it waiting. */
     static boolean concerns(Resource instance, List<String> me) {
         if (me.contains(instance.getValueMap().get("initiator", ""))) {
@@ -182,7 +192,7 @@ final class Instances {
         }
         for (Resource item : Engine.items(instance)) {
             ValueMap iv = item.getValueMap();
-            if (Engine.ITEM_ACTIVE.equals(iv.get("status", "")) && me.contains(iv.get("assignee", ""))) {
+            if (Engine.ITEM_ACTIVE.equals(iv.get("status", "")) && Instances.forMe(iv, me)) {
                 return true;
             }
         }

@@ -63,6 +63,7 @@ export function InboxConsole({ client, user, notifications = httpNotifications }
   const [completing, setCompleting] = useState<InboxEntry | null>(null);
   const [completingMany, setCompletingMany] = useState<InboxEntry[] | null>(null);
   const [delegating, setDelegating] = useState<InboxEntry | null>(null);
+  const [sharing, setSharing] = useState<InboxEntry | null>(null);
   const [history, setHistory] = useState<string | null>(null);
 
   useScreenTitle('Inbox', 'Inbox | Sensible Studio');
@@ -108,6 +109,39 @@ export function InboxConsole({ client, user, notifications = httpNotifications }
               <UsersShare />
               <Text>Delegate</Text>
             </ActionButton>
+            {client.share && (
+              <ActionButton isQuiet onPress={() => setSharing(single)}>
+                <UsersShare />
+                <Text>Share</Text>
+              </ActionButton>
+            )}
+            {client.take && user && single.assignee !== user && (
+              <ActionButton
+                isQuiet
+                onPress={() => {
+                  // a step of a group, or one shared with me: mine from now on, so the others know it is being seen to
+                  void client.take!(single.id).then(
+                    () => done(`${single.title ?? 'Step'} is yours now`),
+                    (e) => ToastQueue.negative(e instanceof Error ? e.message : String(e), { timeout: 8000 }),
+                  );
+                }}
+              >
+                <Text>Take</Text>
+              </ActionButton>
+            )}
+            {client.giveBack && single.delegatedFrom && (
+              <ActionButton
+                isQuiet
+                onPress={() => {
+                  void client.giveBack!(single.id).then(
+                    () => done(`${single.title ?? 'Step'} given back to ${single.delegatedFrom}`),
+                    (e) => ToastQueue.negative(e instanceof Error ? e.message : String(e), { timeout: 8000 }),
+                  );
+                }}
+              >
+                <Text>Give back</Text>
+              </ActionButton>
+            )}
             {single.workflow.payload && (
               <ActionButton isQuiet onPress={() => go(payloadUrl(single.workflow.payload!), { newTab: true })}>
                 <LinkOut />
@@ -187,6 +221,7 @@ export function InboxConsole({ client, user, notifications = httpNotifications }
                       <td className="studio-listview__muted">
                         {i.assignee}
                         {i.delegatedFrom && <span className="studio-wf__delegated"> (from {i.delegatedFrom})</span>}
+                        {!!i.sharedWith?.length && <span className="studio-wf__delegated"> (shared with {i.sharedWith.join(', ')})</span>}
                       </td>
                       <td className="studio-listview__muted">{i.workflow.initiator}</td>
                       <td className="studio-listview__muted">{formatTime(i.startTime)}</td>
@@ -289,6 +324,20 @@ export function InboxConsole({ client, user, notifications = httpNotifications }
               await client.delegate(delegating.id, assignee);
               setDelegating(null);
               done(`${delegating.title ?? 'Step'} delegated to ${assignee}`);
+            }}
+          />
+        )}
+      </DialogContainer>
+      <DialogContainer onDismiss={() => setSharing(null)}>
+        {sharing && (
+          <DelegateDialog
+            entry={sharing}
+            share
+            onClose={() => setSharing(null)}
+            onDelegate={async (who) => {
+              await client.share!(sharing.id, [...new Set([...(sharing.sharedWith ?? []), who])]);
+              setSharing(null);
+              done(`${sharing.title ?? 'Step'} is also shown to ${who}`);
             }}
           />
         )}
@@ -438,7 +487,7 @@ interface Principal {
   label: string;
 }
 
-function DelegateDialog({ entry, onClose, onDelegate }: { entry: InboxEntry; onClose(): void; onDelegate(assignee: string): Promise<void> }) {
+function DelegateDialog({ entry, onClose, onDelegate, share = false }: { entry: InboxEntry; onClose(): void; onDelegate(assignee: string): Promise<void>; share?: boolean }) {
   const [principals, setPrincipals] = useState<Principal[]>([]);
   const [value, setValue] = useState<string | null>(null);
   const [input, setInput] = useState('');
@@ -448,7 +497,8 @@ function DelegateDialog({ entry, onClose, onDelegate }: { entry: InboxEntry; onC
     Promise.all([security.groups(''), security.users('', false)]).then(
       ([groups, users]) =>
         setPrincipals([
-          ...groups.map((g) => ({ id: g.id, label: `${g.name} (group)` })),
+          // a step is shared with people, one by one; it is handed on to a person or a group
+          ...(share ? [] : groups.map((g) => ({ id: g.id, label: `${g.name} (group)` }))),
           ...users.filter((u) => !u.disabled).map((u) => ({ id: u.id, label: u.name === u.id ? u.id : `${u.name} (${u.id})` })),
         ]),
       () => setPrincipals([]),
@@ -471,14 +521,15 @@ function DelegateDialog({ entry, onClose, onDelegate }: { entry: InboxEntry; onC
   };
   return (
     <StudioDialog size="S">
-      <Heading>Delegate</Heading>
+      <Heading>{share ? 'Share' : 'Delegate'}</Heading>
       <Divider />
       <Content>
         <p className="studio-listview__muted">
           {entry.title} is assigned to <strong>{entry.assignee}</strong>.
+          {share && (entry.sharedWith?.length ? ` It is also shown to ${entry.sharedWith.join(', ')}.` : ' Whoever it is shared with sees it in their Inbox and may take it.')}
         </p>
         <ComboBox
-          label="Delegate to"
+          label={share ? 'Share with' : 'Delegate to'}
           isRequired
           items={filtered}
           selectedKey={value}
@@ -501,7 +552,7 @@ function DelegateDialog({ entry, onClose, onDelegate }: { entry: InboxEntry; onC
           Cancel
         </Button>
         <Button variant="accent" onPress={() => void submit()} isDisabled={busy || value === null}>
-          Delegate
+          {share ? 'Share' : 'Delegate'}
         </Button>
       </ButtonGroup>
     </StudioDialog>

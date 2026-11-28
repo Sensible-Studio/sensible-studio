@@ -68,6 +68,10 @@ final class Engine {
         default com.adobe.granite.workflow.exec.WorkflowExternalProcess external(String nameOrLabel) {
             return null;
         }
+
+        /** Tells people by mail; nothing by default, and nothing where no mail is set up. */
+        default void mail(List<String> to, String subject, String text) {
+        }
     }
 
     private final ResourceResolver resolver;
@@ -123,6 +127,12 @@ final class Engine {
         resolver.create(instance, "data", data);
         Map<String, Object> meta = new HashMap<>(Meta.storable(metaData == null ? new HashMap<>() : metaData));
         meta.put("jcr:primaryType", "nt:unstructured");
+        // the model's variables, with what they start with unless the flow was started with another value
+        for (RuntimeModel.Variable v : RuntimeModel.read(modelRes).variables.values()) {
+            if (v.defaultValue != null && !meta.containsKey(v.name)) {
+                meta.put(v.name, v.defaultValue);
+            }
+        }
         resolver.create(instance, "metaData", meta);
         resolver.create(instance, "workItems", Collections.singletonMap("jcr:primaryType", "nt:unstructured"));
         keep(modelRes, instance, OWN_MODEL);
@@ -257,6 +267,8 @@ final class Engine {
                     timeout(item, node);
                     if (!known(who)) {
                         fail(item, NOBODY.replace("{}", who));
+                    } else {
+                        tell(instance, node, who);
                     }
                     break;
                 }
@@ -274,6 +286,8 @@ final class Engine {
                         item.adaptTo(ModifiableValueMap.class).put("assignee", who);
                         if (!known(who)) {
                             fail(item, NOBODY.replace("{}", who));
+                        } else {
+                            tell(instance, node, who);
                         }
                     } catch (WorkflowException | RuntimeException e) {
                         fail(item, message(e));
@@ -800,6 +814,60 @@ final class Engine {
     }
 
     /** {@code /home/users/a/admin} (as older models store it) -> {@code admin}. */
+    /**
+     * A step with "Email" ticked ({@code DO_NOTIFY}) tells who it is for by mail: the user, or every member of
+     * the group, who has an address in their profile. Whether a mail leaves is the mail settings' matter.
+     */
+    private void tell(Resource instance, RuntimeModel.Node node, String who) {
+        if (!"true".equals(String.valueOf(node.metaData.get("DO_NOTIFY")))) {
+            return;
+        }
+        List<String> to = new ArrayList<>();
+        javax.jcr.Session session = resolver.adaptTo(javax.jcr.Session.class);
+        if (session instanceof org.apache.jackrabbit.api.JackrabbitSession) {
+            try {
+                org.apache.jackrabbit.api.security.user.Authorizable a = ((org.apache.jackrabbit.api.JackrabbitSession) session).getUserManager()
+                        .getAuthorizable(who);
+                if (a instanceof org.apache.jackrabbit.api.security.user.Group) {
+                    java.util.Iterator<org.apache.jackrabbit.api.security.user.Authorizable> members = ((org.apache.jackrabbit.api.security.user.Group) a)
+                            .getMembers();
+                    while (members.hasNext() && to.size() < 50) {
+                        address(members.next(), to);
+                    }
+                } else if (a != null) {
+                    address(a, to);
+                }
+            } catch (javax.jcr.RepositoryException | RuntimeException e) {
+                LOG.debug("Nobody is told of the step {}: {}", node.title, e.getMessage());
+            }
+        }
+        if (to.isEmpty()) {
+            return;
+        }
+        ValueMap iv = instance.getValueMap();
+        Resource data = instance.getChild("data");
+        Resource meta = instance.getChild("metaData");
+        String flow = meta == null ? null : meta.getValueMap().get("workflowTitle", String.class);
+        String title = node.title == null || node.title.isEmpty() ? node.id : node.title;
+        String text = "A step waits for you in your Inbox: " + title + "\n\n"
+                + "Flow: " + (flow == null || flow.isEmpty() ? iv.get("modelTitle", "") : flow + " (" + iv.get("modelTitle", "") + ")") + "\n"
+                + "Content: " + (data == null ? "" : data.getValueMap().get("payload", "")) + "\n"
+                + "Started by: " + iv.get("initiator", "") + "\n"
+                + (node.description == null || node.description.isEmpty() ? "" : "\n" + node.description + "\n");
+        processes.mail(to, "Waiting for you: " + title, text);
+    }
+
+    private static void address(org.apache.jackrabbit.api.security.user.Authorizable a, List<String> to) throws javax.jcr.RepositoryException {
+        if (a.isGroup()) {
+            return;
+        }
+        javax.jcr.Value[] v = a.getProperty("profile/email");
+        String mail = v == null || v.length == 0 ? null : v[0].getString().trim();
+        if (mail != null && mail.contains("@") && !to.contains(mail)) {
+            to.add(mail);
+        }
+    }
+
     /** A step given to nobody would wait for ever in no one's Inbox: it fails instead, and can be retried. */
     static final String NOBODY = "The step is for {}, who is not a user or a group here";
 

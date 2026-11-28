@@ -259,6 +259,7 @@ final class ModelStore {
             throw new IllegalArgumentException("Default models cannot be deleted");
         }
         Resource runtime = resolver.getResource(RUNTIME + "/" + nameOf(page));
+        forgetVersions(nameOf(page));
         resolver.delete(page);
         if (runtime != null) {
             resolver.delete(runtime);
@@ -398,6 +399,7 @@ final class ModelStore {
         String version = "1.0";
         if (existing != null) {
             version = next(existing.getValueMap().get("version", "1.0"));
+            keepVersion(existing);
             resolver.delete(existing);
         }
         model.version = version;
@@ -644,6 +646,7 @@ final class ModelStore {
         Resource existing = resolver.getResource(model.id);
         if (existing != null) {
             model.version = next(existing.getValueMap().get("version", "1.0"));
+            keepVersion(existing);
             resolver.delete(existing);
         }
         Resource design = resolver.getResource(CUSTOM + "/" + model.id.substring(RUNTIME.length() + 1));
@@ -665,8 +668,72 @@ final class ModelStore {
         if (resolver.getResource(DEFAULT + "/" + runtime.getName()) != null) {
             throw new IllegalArgumentException("Default models cannot be deleted");
         }
+        forgetVersions(runtime.getName());
         resolver.delete(runtime);
         resolver.commit();
+    }
+
+    /** A model that is removed takes its kept versions with it. */
+    private void forgetVersions(String name) throws PersistenceException {
+        Resource kept = resolver.getResource(VERSIONS + "/" + name);
+        if (kept != null) {
+            resolver.delete(kept);
+        }
+    }
+
+    static final String VERSIONS = "/var/workflow/versions";
+    private static final int KEPT_VERSIONS = 10;
+
+    /**
+     * Keeps the runtime model that is about to be replaced, under its version: {@code getModel(id, version)}
+     * answers for it afterwards. The ten latest are kept.
+     */
+    private void keepVersion(Resource existing) throws PersistenceException {
+        String name = existing.getPath().substring(RUNTIME.length() + 1);
+        Resource folder = folders(VERSIONS + "/" + name);
+        String version = existing.getValueMap().get("version", "1.0");
+        Resource already = folder.getChild(version);
+        if (already != null) {
+            resolver.delete(already);
+        }
+        keepCopy(existing, folder, version);
+        List<Resource> kept = new ArrayList<>();
+        folder.getChildren().forEach(kept::add);
+        kept.sort((a, b) -> Long.compare(saved(a), saved(b)));
+        for (int i = 0; i < kept.size() - KEPT_VERSIONS; i++) {
+            resolver.delete(kept.get(i));
+        }
+    }
+
+    private static long saved(Resource r) {
+        Calendar c = r.getValueMap().get("studio:kept", Calendar.class);
+        return c == null ? 0 : c.getTimeInMillis();
+    }
+
+    private void keepCopy(Resource source, Resource parent, String name) throws PersistenceException {
+        Map<String, Object> props = new HashMap<>();
+        for (Map.Entry<String, Object> e : source.getValueMap().entrySet()) {
+            if (!e.getKey().startsWith("jcr:")) {
+                props.put(e.getKey(), e.getValue());
+            }
+        }
+        props.put("jcr:primaryType", "nt:unstructured");
+        if (parent.getPath().startsWith(VERSIONS + "/") && source.getChild("nodes") != null) {
+            props.put("studio:kept", Calendar.getInstance());
+        }
+        Resource copy = resolver.create(parent, name, props);
+        for (Resource child : source.getChildren()) {
+            keepCopy(child, copy, child.getName());
+        }
+    }
+
+    /** An earlier version of a model, as it was kept; null when it is not kept. */
+    static RuntimeModel version(ResourceResolver resolver, String id, String version) {
+        if (!id.startsWith(RUNTIME + "/")) {
+            return null;
+        }
+        Resource kept = resolver.getResource(VERSIONS + "/" + id.substring(RUNTIME.length() + 1) + "/" + version);
+        return kept == null || kept.getChild("nodes") == null ? null : RuntimeModel.read(kept, id);
     }
 
     private void write(RuntimeModel model, String designPath) throws PersistenceException {
@@ -695,6 +762,28 @@ final class ModelStore {
             }
             Resource nr = resolver.create(nodes, n.id, np);
             resolver.create(nr, "metaData", withType(Meta.storable(n.metaData)));
+        }
+        if (!model.variables.isEmpty()) {
+            Resource vars = resolver.create(r, "variables", withType(new HashMap<>()));
+            int n = 0;
+            for (RuntimeModel.Variable v : model.variables.values()) {
+                Map<String, Object> vp = withType(new HashMap<>());
+                vp.put("name", v.name);
+                vp.put("type", v.type);
+                if (v.subType != null) {
+                    vp.put("subType", v.subType);
+                }
+                if (v.description != null) {
+                    vp.put("description", v.description);
+                }
+                Object def = v.defaultValue;
+                if (def != null) {
+                    vp.put("defaultValue", def instanceof String || def instanceof Long || def instanceof Boolean || def instanceof Double
+                            || def instanceof Calendar ? def : def instanceof Integer ? Long.valueOf((Integer) def) : String.valueOf(def));
+                }
+                Resource vr = resolver.create(vars, "variable" + n++, vp);
+                resolver.create(vr, "additional", withType(new HashMap<>(v.additional)));
+            }
         }
         Resource transitions = resolver.create(r, "transitions", withType(new HashMap<>()));
         int i = 0;

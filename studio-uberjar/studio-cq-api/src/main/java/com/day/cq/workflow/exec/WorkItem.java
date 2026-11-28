@@ -9,7 +9,7 @@ import com.day.cq.workflow.metadata.MetaDataMap;
 import com.day.cq.workflow.model.WorkflowNode;
 
 /** One step of a running workflow: a process being executed or a task waiting for a participant. */
-public interface WorkItem extends com.day.cq.workflow.HasMetaData {
+public interface WorkItem extends InboxItem, com.day.cq.workflow.HasMetaData {
 
     String getId();
 
@@ -28,18 +28,10 @@ public interface WorkItem extends com.day.cq.workflow.HasMetaData {
 
     MetaDataMap getMetaDataMap();
 
-    /** The kind of step: {@code PROCESS}, {@code PARTICIPANT} or {@code DYNAMIC_PARTICIPANT}. */
-    String getItemType();
-
-    /** A finer kind a step may name in its {@code subType}; mostly none. */
-    String getItemSubType();
-
-    /** When the step is due, when it has a timeout. */
-    Date getDueTime();
-
-    /** Sets or moves when the step is due. Kept when the step returns (in a process step) or at once. */
+    /** Sets or moves when the step is due. A step given a due time goes on by itself then. */
     void setDueTime(Date dueTime);
 
-    /** The payload's path, when the payload is one. */
-    String getContentPath();
+    void setProgressBeginTime(Date progressBeginTime);
+
+    void setPriority(InboxItem.Priority priority);
 }

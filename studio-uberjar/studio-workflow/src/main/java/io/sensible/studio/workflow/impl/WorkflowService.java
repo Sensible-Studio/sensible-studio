@@ -306,6 +306,11 @@ public class WorkflowService implements JobConsumer {
         }
 
         @Override
+        public void mail(List<String> to, String subject, String text) {
+            WorkflowService.this.mail(to, subject, text);
+        }
+
+        @Override
         public com.adobe.granite.workflow.exec.WorkflowExternalProcess external(String name) {
             for (Registered<com.adobe.granite.workflow.exec.WorkflowExternalProcess> r : externals) {
                 if (name.equals(r.label) || name.equals(r.className)) {
@@ -415,6 +420,96 @@ public class WorkflowService implements JobConsumer {
             mv.put("delegatedTime", java.util.Calendar.getInstance());
             e.resolver().commit();
         });
+    }
+
+    private interface ItemWork {
+        void run(Resource item, org.apache.sling.api.resource.ModifiableValueMap vm, List<String> me) throws WorkflowException;
+    }
+
+    /** Something done to a waiting step by who has to do with it; {@code me} is the user and their groups. */
+    private void onItem(ResourceResolver user, String itemId, ItemWork work) throws WorkflowException {
+        if (!itemId.contains("/workItems/")) {
+            throw new IllegalArgumentException("Not a step of a flow: " + itemId);
+        }
+        String instancePath = itemId.substring(0, itemId.indexOf("/workItems/"));
+        withEngine(instancePath, e -> {
+            Resource item = e.resolver().getResource(itemId);
+            if (item == null || !Engine.ITEM_ACTIVE.equals(item.getValueMap().get("status", ""))) {
+                throw new IllegalArgumentException("The step is not waiting any more");
+            }
+            work.run(item, item.adaptTo(org.apache.sling.api.resource.ModifiableValueMap.class), Instances.principals(user, e.resolver()));
+            e.resolver().commit();
+        });
+    }
+
+    /** Shows a waiting step to these users too. Whoever has the step may, and an administrator. */
+    void share(ResourceResolver user, String itemId, java.util.Set<String> userIds) throws WorkflowException {
+        onItem(user, itemId, (item, vm, me) -> {
+            if (!Instances.isAdmin(user) && !me.contains(vm.get("assignee", ""))) {
+                throw new SecurityException("The step is assigned to " + vm.get("assignee", ""));
+            }
+            if (userIds == null || userIds.isEmpty()) {
+                vm.remove("sharedWith");
+                vm.remove("sharedBy");
+            } else {
+                vm.put("sharedWith", userIds.toArray(new String[0]));
+                vm.put("sharedBy", user.getUserID());
+            }
+        });
+    }
+
+    /** Takes a step that is shared with the user or given to one of their groups: it is theirs from then on. */
+    void take(ResourceResolver user, String itemId) throws WorkflowException {
+        onItem(user, itemId, (item, vm, me) -> {
+            if (!Instances.isAdmin(user) && !Instances.forMe(vm, me)) {
+                throw new SecurityException("The step is neither yours nor shared with you");
+            }
+            String had = vm.get("assignee", "");
+            if (!had.equals(user.getUserID())) {
+                vm.put("delegatedFrom", had);
+                vm.put("delegatedBy", user.getUserID());
+                vm.put("delegatedTime", java.util.Calendar.getInstance());
+                vm.put("assignee", user.getUserID());
+            }
+            vm.put("lockedBy", user.getUserID());
+        });
+    }
+
+    /** Gives a step back to who had it before it was taken or handed on. */
+    void giveBack(ResourceResolver user, String itemId) throws WorkflowException {
+        onItem(user, itemId, (item, vm, me) -> {
+            if (!Instances.isAdmin(user) && !me.contains(vm.get("assignee", ""))) {
+                throw new SecurityException("The step is assigned to " + vm.get("assignee", ""));
+            }
+            String before = vm.get("delegatedFrom", String.class);
+            if (before == null || before.isEmpty()) {
+                throw new IllegalArgumentException("Nobody had the step before");
+            }
+            vm.put("assignee", before);
+            vm.remove("delegatedFrom");
+            vm.remove("lockedBy");
+            vm.put("returnedBy", user.getUserID());
+        });
+    }
+
+    // ---- telling people by mail: asked of whoever sends mail here, over the event bus
+
+    /** Topic of a request to send a mail: {@code to} (String[]), {@code subject}, {@code text}. The mail service of Forms answers it. */
+    static final String MAIL_TOPIC = "io/sensible/studio/mail/SEND";
+
+    @Reference(cardinality = ReferenceCardinality.OPTIONAL, policyOption = ReferencePolicyOption.GREEDY)
+    private volatile org.osgi.service.event.EventAdmin events;
+
+    void mail(List<String> to, String subject, String text) {
+        org.osgi.service.event.EventAdmin bus = events;
+        if (bus == null || to == null || to.isEmpty()) {
+            return;
+        }
+        Map<String, Object> props = new HashMap<>();
+        props.put("to", to.toArray(new String[0]));
+        props.put("subject", subject);
+        props.put("text", text);
+        bus.postEvent(new org.osgi.service.event.Event(MAIL_TOPIC, props));
     }
 
     /** Completes an overdue step along its default route (the auto advancer timeout handler). */
