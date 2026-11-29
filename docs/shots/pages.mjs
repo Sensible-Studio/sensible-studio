@@ -26,7 +26,7 @@ export default [
     { click: { text: 'From a template allowed here', closest: '[role="menuitem"]' } }, { wait: 1500 }, { shot: 'pages-create-page-template' },
     { click: { text: 'Article Page Template' } }, { wait: 500 }, button('Next'), { wait: 1200 }, { shot: 'pages-create-page-properties' },
   ] },
-  { name: 'create-site', steps: [...create('Languages and chapters from a source'), { shot: 'pages-create-site' }] },
+  { name: 'create-site', steps: [...create('A new one, or languages and chapters from a source'), { shot: 'pages-create-site' }] },
   { name: 'create-copy', steps: [...create('Pages that follow a source'), { wait: 600 }, { shot: 'pages-create-linked-copy' }] },
   { name: 'create-csv', steps: [...create('The pages here as a spreadsheet'), { shot: 'pages-csv-report' }] },
   { name: 'selection', steps: [

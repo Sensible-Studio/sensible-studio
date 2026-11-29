@@ -72,7 +72,10 @@ Tick a step to act on it.
 | Action | What it does |
 |---|---|
 | **Complete** | Finishes the step and moves the flow on |
-| **Delegate** | Hands the step to a colleague |
+| **Delegate** | Hands the step to a colleague or a group |
+| **Share** | Shows the step to one more person as well, who may take it |
+| **Take** | Makes a step of a group, or one shared with you, yours. The others see that someone is on it |
+| **Give back** | Returns a step that was delegated to you to the person it came from |
 | **Open content** | Opens the page, fragment or file the step is about |
 | **Flow History** | The run so far |
 
@@ -88,7 +91,17 @@ To complete many at once, tick them and choose **Complete**. The dialog offers t
 
 ![Delegate](../images/flows-delegate.webp)
 
-The dialog says who the step is assigned to now. Type a name in **Delegate to** and pick the person or group; the step moves to their Inbox.
+The dialog says who the step is assigned to now. Type a name in **Delegate to** and pick the person or group; the step moves to their Inbox. A step that was delegated to you has **Give back**, which returns it.
+
+### Share and take
+
+![Share](../images/flows-share.webp)
+
+**Share** keeps the step where it is and shows it to one more person as well: pick them in **Share with**. The Inbox says *shared with* and the names beside the assignee.
+
+A step assigned to a group, or shared with you, is everybody's until someone chooses **Take**. From then on it is assigned to that person, and the others know it is being seen to.
+
+When the person before you left a comment as they passed the flow on, the Complete and Delegate dialogs show it: who wrote it, at which step, and what.
 
 ### Flow History
 
@@ -140,7 +153,9 @@ Tick a model for **Edit** and **Start Flow**; **Create flow model** makes a new 
 
 ![A model selected](../images/flows-models-selected.webp)
 
-![Add Flow Model](../images/flows-model-create.webp)
+![Create flow model](../images/flows-model-create.webp)
+
+Only administrators can create and edit flow models; for everyone else the list is for looking and for **Start Flow**.
 
 ### The flow editor
 

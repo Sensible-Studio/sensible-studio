@@ -88,7 +88,7 @@ All of them can be changed later in the [page properties](page-properties.md). C
 
 ![The sources a site can be made from](../images/pages-create-site.webp)
 
-**Site** lists the sources registered on this instance, and **New source…**, which takes any site root as a source. The second step, **Properties**, names the new site and chooses what it takes from the source. The pages of the new site are linked copies of the source. [Several sites](sync.md) explains sources and linked copies.
+**Site** lists the sources registered on this instance, and **New source…**, which takes any site root as a source. At the top of Pages it also offers **A new site**, which starts from one empty home page. The second step, **Properties**, names the new site and chooses what it takes from the source. The pages of the new site are linked copies of the source. [Several sites](sync.md) explains sources and linked copies.
 
 ### A linked copy
 

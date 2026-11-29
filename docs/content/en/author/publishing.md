@@ -53,14 +53,14 @@ When a preview has been set up, the dialog also asks for the destination:
 
 Each page in the Pages console shows its state with a dot after its title, and in words in the inspector.
 
-![A published page selected: the green dot in the list; in the inspector, Published with its date, and that a request still waits in the queue](../images/publishing-states.webp)
+![A page whose request still waits: a ring in the list, and the inspector says that it waits in the publishing queue](../images/publishing-states.webp)
 
 | State | Meaning |
 |---|---|
 | **Published** (green) | The live site has the page as it is now |
 | **Modified** (orange) | The page was changed since it was published. Visitors still see the older one |
 | **Not published** (no dot) | The page has never been published, or was unpublished |
-| **Pending** | A request is waiting to be delivered. The inspector's **Publishing** line then ends with *waiting in the publishing queue* |
+| **On its way** (a ring) | A request is waiting in the publishing queue: the live site could not be reached yet, or the target is held. The inspector's **Publishing** line ends with *waiting in the publishing queue*. The ring turns into a dot by itself when the request is delivered |
 
 The inspector's **Properties** and **Timeline** tabs say when the page was last published, and by whom.
 
@@ -153,7 +153,7 @@ Each row has the page, its state, and when it was changed and by whom. Tick rows
 
 If a page you published does not show on the live site:
 
-1. Look at the page's state. **Pending** means it is still in the queue.
+1. Look at the page's state. A ring (**On its way**) means it is still in the queue.
 2. Open the Publishing console. A target that cannot be reached says why, and its queue shows what waits.
 3. If it was delivered and the site still shows the old page, the cache has not been refreshed. See the next section.
 

@@ -74,6 +74,10 @@ In the Pages console, go to where the copy should be and choose **Create › Lin
 
 Pick a source and choose **Next**. **New source…** uses any site as a source without setting it up first.
 
+At the top of Pages the list starts with **A new site**: a site that starts from nothing, for a first site or one that shares no content with the others. It asks for a title, a name and the template of the home page, and makes that one page with a configuration of its own for the site.
+
+![A new site: title, name and the template of its home page](../images/sync-site-new.webp)
+
 ![Step 2: languages, chapters, title and owner](../images/sync-site-properties.webp)
 
 | Field | Meaning |
