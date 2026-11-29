@@ -40,6 +40,14 @@ What follows from "read, not run":
 
 **Home › System › Developer › Components** lists every component with its group, properties, policies, the templates that use each policy, where it is used on live pages, and its README.
 
+![Components: title, group and resource type of every component, with a filter, the group and the location](../images/developer-components.webp)
+
+Filter by title, resource type or group, by **group**, and by where the component lives (`/apps`, `/libs`). A click opens the component.
+
+![The component Byline: its properties, with links to its dialog and to what it extends](../images/developer-component.webp)
+
+**Properties** has the title, group, resource type and super type, whether it is a container, its dialogs, edit configuration and scripts. **Policies** lists the policies and the templates that use each, **Live Usage** the pages the component is on. **Repository Browser** opens its folder.
+
 ## In-place editing
 
 `cq:editConfig` with `cq:inplaceEditing` makes a component editable on the page: `text` for rich text, `title` for a single line, `image` for crop and rotate. Authors double-click; without it, the dialog opens.
@@ -49,6 +57,10 @@ What follows from "read, not run":
 ## Templates
 
 A template says what a new page starts with and what authors may do to it. Templates are edited in the interface (**Home › Templates**), not in code, and stored under `/conf/<site>/settings/wcm/templates`.
+
+![The template editor: the structure of a template, with the components locked or open for authors](../images/templates-editor.webp)
+
+The author guide describes the editor in [Templates](../author/templates.md).
 
 | Part | What it is |
 |---|---|
@@ -64,6 +76,8 @@ The author's side of this is in [Templates](../author/templates.md).
 ## Styles
 
 The Style System lets authors choose a look without a dialog field. In a component's policy, define style groups and styles; each style is a CSS class added to the component's wrapper. Your client library gives the class its meaning.
+
+![A policy in the template editor, with its style groups and styles](../images/templates-policy.webp)
 
 ## Client libraries
 
@@ -96,3 +110,7 @@ io.sensiblestudio.weekender.core.models.ImageList cannot be resolved to a type
 ```
 
 says the Image List component's model class is missing: its bundle is not active. **Web Console › Bundles** says why.
+
+In the page editor, **Developer** mode shows for each component its resource type, its script and how long it took, which is the quick way to the component that fails.
+
+![Developer mode in the page editor](../images/editor-developer.webp)

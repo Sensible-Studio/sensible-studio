@@ -10,6 +10,12 @@ Authors press **Publish**; this page is what happens behind it and how to set it
 
 A **publishing target** is where the author delivers to: an address, credentials, and a queue. Targets are managed in **Home › System › Publishing › Publishing**, and stored under `/etc/replication/agents.author/<id>`.
 
+![The Publishing console: the targets on the left, the queue of the selected one on the right](../images/publishing-console.webp)
+
+![A target: where it delivers to, as whom, and what it is for](../images/publishing-target.webp)
+
+The author guide describes the console in [Publishing](../author/publishing.md).
+
 A new author has one target, `publish`, pointing at `http://localhost:4503/bin/receive`.
 
 | Setting | What it is |
@@ -64,6 +70,8 @@ PUBLISH_HOME=instances/preview PUBLISH_PORT=4505 bin/studio-publish start
 ```
 
 Once such a target exists, the Publish dialog offers **Destination: Publish / Preview**. A page sent to the preview is delivered at once, with what it needs there, and its state is kept apart (`cq:lastReplicated_preview`), so the Pages console keeps showing the live state.
+
+![The Publish dialog](../images/publishing-dialog.webp)
 
 ## Tell the cache
 

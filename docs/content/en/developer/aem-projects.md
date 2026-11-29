@@ -28,12 +28,24 @@ Put the project's `all` package, or its separate packages and bundles, in `insta
 
 On a running instance, upload it in **Home › System › Developer › Packages** instead.
 
+![Packages: the groups on the left, the packages of the selected group with their state](../images/developer-packages-group.webp)
+
+The tree on the left has the package groups. A package says whether it is *installed*; **Upload** (the arrow at the bottom left) takes a zip from your computer, and the package's own page installs it.
+
 Two things to know:
 
 - **Every build needs a new version.** The installer installs the highest version of a package and never installs again a version it has already seen. Snapshot builds with the same version are skipped.
 - **The publish instance needs the code too.** `bin/studio-publish setup` copies it from the author's install folder.
 
+**Web Console › OSGi Installer** lists what the installer picked up from the install folder and what it did with each file.
+
+![OSGi Installer: the files it found and their state](../images/developer-installer.webp)
+
 Then look at **Home › System › Web Console › Bundles**: the project's bundles should be *Active*. One that stays *Installed* names the package it could not find.
+
+![Web Console, Bundles: every bundle with its version and state](../images/developer-bundles.webp)
+
+The line at the top counts the bundles and says whether all are active. Type the project's name in the filter; a click on a bundle opens its details, with the packages it imports and the one that is missing.
 
 ## What works as it is
 
@@ -85,5 +97,9 @@ Also not there:
 Content moves as content packages. Build a package of `/content/<site>`, `/content/dam/<site>` and `/conf/<site>` on the old system, and install it here. Users and groups travel in a package too, with their `rep:policy` entries.
 
 Renditions are made again here: after installing a package of media, the media service processes the files in the background. **Home › System › Developer › Jobs** shows the progress.
+
+![Jobs: what runs in the background, with its state and how often it was tried](../images/developer-jobs.webp)
+
+**Jobs** lists each piece of background work with what it is about, its state and its tries; **Waiting**, **Running**, **Failed** and **Done** filter the list, and a job can be stopped, tried again or removed. **Queues** shows how each kind of work is run.
 
 Versions and audit history do not travel in a content package.

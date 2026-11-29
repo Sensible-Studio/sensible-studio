@@ -115,6 +115,8 @@ Take `localhost` and `127.0.0.1` out of the sites' `hosts` in `live.toml` and ou
 
 For the author, put a reverse proxy with TLS in front. An instance can also serve HTTPS itself (**Home › Users › SSL Configuration**), which is meant for trying things out.
 
+![SSL Configuration: HTTPS from the instance itself](../images/developer-ssl.webp)
+
 ## The sign-in key of the publish instances
 
 Visitors who sign in to the live site get a cookie signed with a key. Every publish instance must have the same key, or a visitor signed in on one is a stranger on the next.
@@ -138,6 +140,10 @@ Everything an instance knows is in its home folder: the repository (`repository/
 - The Live cache holds nothing that needs saving.
 
 **Home › System › Developer › Health** runs the repository's nightly maintenance (compaction, cleaning up binaries nobody references, old versions) and shows whether it succeeded.
+
+![Health: the checks as cards, the history of the nightly maintenance and its settings](../images/developer-health.webp)
+
+Each card is one check with its state: the nightly maintenance, the size of the repository over the last days, disk space, memory, bundles, background jobs and errors in the log. Below are what each night's run recovered and how long it took, and on the right when it runs and what it does. **Run maintenance now** does not wait for the night.
 
 ## Logs
 

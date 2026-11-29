@@ -73,11 +73,19 @@ curl -u user:password -H "Content-Type: application/json" \
 
 **Home › System › Developer › GraphQL** lists the endpoints and their persisted queries. **GraphQL Query Editor** runs a query against an endpoint, shows the schema, and saves a query as a persisted query with its GET address.
 
+![GraphQL: the endpoints and their persisted queries](../images/graphql-endpoints.webp)
+
+![The GraphQL Query Editor: the query, its answer and the schema](../images/graphql-editor.webp)
+
 Use **persisted queries** on the live site. They are plain GETs, so the Live cache keeps their answers and removes them when a fragment they read is published. A POST to an endpoint is never cached, and the shipped filter does not let it through.
 
 ## OAuth 2.0
 
 An application acts as a user with a token instead of a password. Register it in **Home › Users › OAuth**: a name, its redirect addresses, and what it may do.
+
+![OAuth: the registered applications](../images/users-oauth.webp)
+
+![A new application: its name, redirect addresses and what it may do](../images/users-oauth-new.webp)
 
 | | |
 |---|---|

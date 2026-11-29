@@ -29,7 +29,15 @@ OSGi configurations are `.cfg.json` files, named after the service's PID, with `
 
 Secrets do not belong in these files. Read them from the environment or from a file outside the repository, the way the product does for the cache's flush secret and the sign-in key.
 
+**Web Console › Configuration** shows every configuration in force and where it comes from; use it to check that a file was read, not to change values that a file sets.
+
+![Web Console, Configuration: the OSGi configurations of the instance](../images/developer-configuration.webp)
+
 **Site configurations** (context-aware configuration) are for settings that differ per site and that people change without a deployment. Read them in code with Sling's `ConfigurationBuilder`. Their values are kept under `/conf/<site>/sling:configs`, inherited down the content tree, and edited per site in **Home › System › Developer › Site configurations**.
+
+![Site configurations for /content/weekender: the configurations on the left, the values of Data Layer on the right](../images/developer-siteconfig-entry.webp)
+
+Type a page or a site root in **For the content at**. The list has every configuration the code declares, marked *defaults* or *set here*. Each field says its default; **Not set here** returns one field to what the site inherits, **Remove what this site sets** returns all of them. The values are content: **Publish** sends them to the live site.
 
 ## Flow steps
 
@@ -52,6 +60,8 @@ The label is what people choose in the flow editor's **Process** step. **Trigger
 ## Translation providers
 
 Translation jobs are sent to a provider. The built-in ones talk to a language model (Anthropic, any OpenAI-compatible service, OpenRouter) and are configured in **Home › System › Translations › Providers**, with the key kept outside the content.
+
+![Translations, Providers: the providers of a configuration](../images/translations-providers.webp)
 
 A provider of your own, for a translation agency's system, is an OSGi service in `studio-translation`'s provider interface: it receives the texts of a job with their source and target languages, and returns translations, at once or later. Look at the built-in providers in `studio-translation` for the contract.
 

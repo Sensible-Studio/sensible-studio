@@ -143,6 +143,12 @@ The `/bin/studio/` endpoints are the authoring interface's own and may change be
 
 ## Useful addresses on an instance
 
+The consoles of Apache Sling and Felix are linked from **Home › System › Web Console**; they open in a tab of their own.
+
+![Home, System: the developer's consoles and the Web Console](../images/developer-tools.webp)
+
+![Web Console, Bundles](../images/developer-bundles.webp)
+
 | Address | What |
 |---|---|
 | `/` | Home |
@@ -152,3 +158,9 @@ The `/bin/studio/` endpoints are the authoring interface's own and may change be
 | `/system/console/jcrresolver` | Test how an address resolves |
 | `/system/console/requests` | The latest requests, step by step |
 | `/system/health.json` | Health checks, for a monitor |
+
+![The Repository Browser on a component: the tree on the left, the properties of the node on the right](../images/developer-repository.webp)
+
+![Resource Resolver: how an address resolves, and the mappings in force](../images/developer-resolver.webp)
+
+![Recent Requests: the latest requests, each with the steps it took](../images/developer-requests.webp)
