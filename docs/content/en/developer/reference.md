@@ -162,5 +162,3 @@ The consoles of Apache Sling and Felix are linked from **Home › System › Web
 ![The Repository Browser on a component: the tree on the left, the properties of the node on the right](../images/developer-repository.webp)
 
 ![Resource Resolver: how an address resolves, and the mappings in force](../images/developer-resolver.webp)
-
-![Recent Requests: the latest requests, each with the steps it took](../images/developer-requests.webp)

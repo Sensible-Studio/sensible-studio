@@ -10,7 +10,6 @@ export default [
   page('bundles', '/system/console/bundles', 'developer-bundles'),
   page('configuration', '/system/console/configMgr', 'developer-configuration'),
   page('installer', '/system/console/osgi-installer', 'developer-installer'),
-  page('requests', '/system/console/requests', 'developer-requests'),
   page('resolver', '/system/console/jcrresolver', 'developer-resolver'),
   page('jobs', '/mnt/overlay/granite/async/content/asyncjobs.html', 'developer-jobs'),
   page('components', '/libs/wcm/core/content/sites/components.html', 'developer-components', [{ click: { text: 'Byline' } }, { wait: 3000 }, { log: info }, { shot: 'developer-component' }]),
