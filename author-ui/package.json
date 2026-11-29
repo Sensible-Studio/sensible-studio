@@ -1,7 +1,7 @@
 {
   "name": "studio-author-ui",
   "private": true,
-  "version": "3.14.165.1795905764",
+  "version": "3.14.166.1795945988",
   "type": "module",
   "scripts": {
     "dev": "vite",

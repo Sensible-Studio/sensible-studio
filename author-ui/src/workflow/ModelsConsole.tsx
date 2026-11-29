@@ -357,7 +357,7 @@ function CreateModelDialog({ client, onClose, onCreated }: { client: WorkflowCli
 
   return (
     <StudioDialog size="S">
-      <Heading>Add Flow Model</Heading>
+      <Heading>Create flow model</Heading>
       <Divider />
       <Content>
         <Form

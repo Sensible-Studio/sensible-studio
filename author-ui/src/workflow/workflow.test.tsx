@@ -70,7 +70,7 @@ describe('Flow Models console', () => {
     expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull();
   });
 
-  it('creates a model from the Add Flow Model dialog', async () => {
+  it('creates a model from the Create flow model dialog', async () => {
     inProvider(<ModelsConsole client={wf} studio={studio} user="admin" />);
     fireEvent.click(await screen.findByRole('button', { name: 'Create' }));
     const dialog = await screen.findByRole('dialog');
