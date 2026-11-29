@@ -9,6 +9,8 @@ export default [
   page('packages', '/bin/packages.html/io.sensiblestudio', 'developer-packages', [{ click: { text: 'io.sensiblestudio' } }, { wait: 2500 }, { log: info }, { shot: 'developer-packages-group' }]),
   page('bundles', '/system/console/bundles', 'developer-bundles'),
   page('configuration', '/system/console/configMgr', 'developer-configuration'),
+  page('configuration-entry', '/system/console/configMgr/io.sensible.studio.linkchecker.impl.LinkChecker', 'developer-configuration-entry'),
+  page('confbrowser', '/bin/browser.html/conf/weekender/settings/wcm/templates', 'developer-confbrowser'),
   page('installer', '/system/console/osgi-installer', 'developer-installer'),
   page('resolver', '/system/console/jcrresolver', 'developer-resolver'),
   page('jobs', '/mnt/overlay/granite/async/content/asyncjobs.html', 'developer-jobs'),

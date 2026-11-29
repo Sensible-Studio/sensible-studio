@@ -33,6 +33,10 @@ Secrets do not belong in these files. Read them from the environment or from a f
 
 ![Web Console, Configuration: the OSGi configurations of the instance](../images/developer-configuration.webp)
 
+A click on a configuration opens its values, each with what it means, and its PID at the bottom: the name of the `.cfg.json` file that sets it.
+
+![The configuration of the link checker, opened](../images/developer-configuration-entry.webp)
+
 **Site configurations** (context-aware configuration) are for settings that differ per site and that people change without a deployment. Read them in code with Sling's `ConfigurationBuilder`. Their values are kept under `/conf/<site>/sling:configs`, inherited down the content tree, and edited per site in **Home › System › Developer › Site configurations**.
 
 ![Site configurations for /content/weekender: the configurations on the left, the values of Data Layer on the right](../images/developer-siteconfig-entry.webp)
@@ -55,7 +59,40 @@ public class NotifyNewsroom implements WorkflowProcess {
 }
 ```
 
-The label is what people choose in the flow editor's **Process** step. **Triggers** start a flow when content is created, changed or removed; **Auto-Assign** starts one on every page made from a template. See [Flows](../author/flows.md).
+The label is what people choose in the flow editor's **Process** step, as soon as the bundle is installed.
+
+![The properties of a step in the flow editor](../images/flows-step.webp)
+
+What a step can count on:
+
+- It runs as the service user `studio-workflow-service` (it may write under `/content` and `/conf`), not as the person who started the flow. `item.getWorkflow().getInitiator()` says who that was.
+- `args.get("PROCESS_ARGS", "")` is the step's **Arguments** field. `item.getWorkflowData().getMetaDataMap()` is kept from step to step.
+- What it writes is saved when it returns. **It fails by throwing**: what it wrote is taken back, the step is listed under **Instances › Failures** with the message, and an administrator chooses **Retry Step** once the cause is fixed.
+- `session.complete(item, route)` with one of `session.getRoutes(item, true)` chooses a branch of the OR split that follows; switch **Handler Advance** off on such a step. `session.terminateWorkflow(…)` ends the flow, `session.startWorkflow(…)` starts another.
+
+More of AEM's workflow API is there, with the same signatures:
+
+| For | Use |
+|---|---|
+| Choosing who gets a participant step | A `ParticipantStepChooser` with `chooser.label`. *Workflow Initiator* is built in |
+| Work done by another system | A `WorkflowExternalProcess`: `execute` starts the work, the engine asks `hasFinished` every ten seconds, then calls `handleResult` and moves on |
+| A branch decided by a rule | An OR split's rule: `true`, `false`, or a script with `function check() { … }` that sees `workflowData`, `workflow`, `jcrSession` and `resolver` |
+| A model made in code | `session.createNewModel(title)`, `model.createNode(…)`, `model.createTransition(…)`, `model.validate()`, `session.deployModel(model)`. Such a model is listed and started like the others and is not opened in the flow editor |
+| Values a flow carries | `model.createVariableTemplate(name, type)`: each flow started from the model has the variable in its metadata |
+| An older version of a model | `session.getModel(id, version)`: the ten latest versions of a model are kept |
+| Models as text | The OSGi service `WorkflowModelSerializer` (`type=json`) |
+| Whether content is in a flow | The OSGi service `PayloadMap` |
+| Sharing a step | `session.share(item, users)`, `lock(item)` to take it, `returnItem(item)` to give it back |
+
+Steps written against the older `com.day.cq.workflow` API (`WorkflowProcess`, `JavaProcess`, `ParticipantStepChooser`, `WorkflowService`) run unchanged beside the Granite ones.
+
+A flow keeps the model it started on: syncing a changed model does not move the flows that are under way.
+
+A participant step with **Email** ticked asks for a mail to the person, or to every member of the group, who has an address in their profile. It is sent when mail is set up in **Home › System › Forms › Mail**.
+
+`qa/workflow-steps` in the repository has a bundle with a step of each kind and a script that walks them on a running author; read it for working examples.
+
+**Triggers** start a flow when content is created, changed or removed; **Auto-Assign** starts one on every page made from a template. See [Flows](../author/flows.md).
 
 ## Translation providers
 

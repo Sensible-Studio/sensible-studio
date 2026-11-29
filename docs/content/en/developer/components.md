@@ -62,6 +62,10 @@ A template says what a new page starts with and what authors may do to it. Templ
 
 The author guide describes the editor in [Templates](../author/templates.md).
 
+**Home › System › Developer › Configuration Browser** opens `/conf` in the Repository Browser: each site's templates, policies, cloud configurations and site configurations as they are stored, which is what a content package of `/conf/<site>` carries.
+
+![The Configuration Browser on the templates of /conf/weekender](../images/developer-confbrowser.webp)
+
 | Part | What it is |
 |---|---|
 | **Structure** | The components every page of the template has: header, footer, the layout containers. Fixed, unless unlocked. |
