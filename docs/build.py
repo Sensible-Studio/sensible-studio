@@ -214,7 +214,8 @@ def template(name, title, description, lang_root, sidebar, landing=False):
     }
 
 
-def push_conf(studio, lang):
+def conf_tree(lang):
+    """/conf/studio-docs: the three templates and their policies, as a tree of nodes."""
     lang_root = DOCS_ROOT + "/" + lang
     policy = "wcm/core/components/policy/policy"
     folder = {"jcr:primaryType": "sling:Folder"}
@@ -241,7 +242,11 @@ def push_conf(studio, lang):
             ))},
         }},
     }
-    studio.import_node("/conf", "studio-docs", conf)
+    return conf
+
+
+def push_conf(studio, lang):
+    studio.import_node("/conf", "studio-docs", conf_tree(lang))
     # Visitors of a publish instance may read nothing under /conf: as every site's package does,
     # let everyone read the templates and the policies, without which a page has no frame or theme.
     for part in ("templates", "policies"):

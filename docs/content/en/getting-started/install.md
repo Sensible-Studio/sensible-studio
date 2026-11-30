@@ -20,7 +20,7 @@ docker compose up -d
 
 The first `up` builds the image from the repository, as a release is built, for your machine's processor: about fifteen minutes. The first start then sets up the instance with the Weekender demo site and takes two or three minutes; `docker compose logs -f` shows it. Open `http://localhost:4502` and sign in as `admin`, password `admin`.
 
-| | |
+| Command | What it does |
 |---|---|
 | `docker compose down` | Stops it. The content stays in the volume `studio-data` |
 | `docker compose down -v` | Stops it and forgets the content |
