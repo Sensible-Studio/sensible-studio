@@ -315,3 +315,8 @@ a.docs-card:hover { border-color: var(--accent); text-decoration: none; box-shad
     .docs-header__action { margin-left: auto; }
     .docs-hero--wide { padding-top: 48px; }
 }
+
+/* two pictures written one after the other in a paragraph: side by side */
+.cmp-text p:has(> .docs-figure + .docs-figure) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin: 20px 0; }
+.cmp-text p:has(> .docs-figure + .docs-figure) > .docs-figure { margin: 0; }
+@media (max-width: 700px) { .cmp-text p:has(> .docs-figure + .docs-figure) { grid-template-columns: minmax(0, 1fr); } }

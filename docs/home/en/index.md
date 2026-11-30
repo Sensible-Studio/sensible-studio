@@ -55,7 +55,18 @@ The [installation guide](https://docs.sensiblestudio.io/en/getting-started/insta
 - [APIs and your own code](https://docs.sensiblestudio.io/en/developer/apis.html): Sling's HTTP API, GraphQL, OAuth for applications, and OSGi bundles of your own: flow steps, servlets, translation providers.
 :::
 
+## Built for a day's work
+
+The interface is one window that works like a browser. Pages, media, the Inbox and the tools open in tabs; two of them sit side by side when you compare or copy; tomorrow the tabs you left are still there. Every console has the same three parts: the tree on the left, the list in the middle, and the inspector on the right with the properties, the timeline and the references of what is selected. Everything has a keyboard shortcut, and the command palette (⌘K) finds a page, a file or a tool by its name.
+
+The look is quiet on purpose: neutral surfaces, one accent colour, dense lists that stay readable, and three themes to choose from, Proof, Ledger and Night Desk.
+
 ![Pages: the site's tree in columns, and the inspector of the selected page](images/home-pages.webp)
+
+![Three tabs, the first split in two: the magazine's pages on the left, the article's linked copy on the right](images/home-tabs.webp)
+![Layout mode in the page editor: the columns of a container, and the handles of the selected component](images/home-layout.webp)
+
+In the page editor, **Layout mode** shows the page's grid. Drag the edge of a component to give it more or fewer columns, for each screen size apart, or hide it where it does not fit; **Viewport** shows the page as a phone or a tablet sees it.
 
 ## Your AEM project, as it is
 
