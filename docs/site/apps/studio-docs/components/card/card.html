@@ -1,6 +1,12 @@
-<a class="docs-card" data-sly-unwrap="${!properties.link}" href="${properties.link @ extension='html'}">
-    <div class="docs-card__body" data-sly-unwrap="${properties.link}">
-        <h3 class="docs-card__title">${properties.jcr:title}</h3>
-        <p class="docs-card__text">${properties.text}</p>
-    </div>
+<a class="docs-card" data-sly-test="${properties.href}" href="${properties.href}">
+    <h3 class="docs-card__title">${properties.jcr:title}</h3>
+    <p class="docs-card__text">${properties.text}</p>
 </a>
+<a class="docs-card" data-sly-test="${!properties.href && properties.link}" href="${properties.link @ extension='html'}">
+    <h3 class="docs-card__title">${properties.jcr:title}</h3>
+    <p class="docs-card__text">${properties.text}</p>
+</a>
+<div class="docs-card__body" data-sly-test="${!properties.href && !properties.link}">
+    <h3 class="docs-card__title">${properties.jcr:title}</h3>
+    <p class="docs-card__text">${properties.text}</p>
+</div>

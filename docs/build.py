@@ -12,6 +12,10 @@ three into a running instance through Sling's POST servlet. Python 3.9+, nothing
     docs/build.py publish               publish the pages from the author (its Publishing agents)
     docs/build.py check                 every page answers, and so does every link between them
     docs/build.py --url http://localhost:4503 apps conf     a publish instance needs these too
+    docs/build.py --site home content check     the presentation site (docs/home), not the documentation
+
+    --site docs|home the documentation (docs/content, /content/studio-docs; the default) or the
+                     presentation site (docs/home, /content/studio-home, on the landing-page template)
 
     --url URL        the instance (default http://localhost:4502, or STUDIO_URL)
     --user U:P       who writes (default admin:admin, or STUDIO_USER; a developer's instance)
@@ -42,7 +46,21 @@ import urllib.request
 import uuid
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SITE = "/content/studio-docs"
+# The two sites built from this folder: the documentation, and the presentation site of the product's
+# own domain. They share the components, the theme and the templates.
+SITES = {
+    "docs": {"root": "/content/studio-docs", "source": "content", "title": "Sensible Studio documentation"},
+    "home": {"root": "/content/studio-home", "source": "home", "title": "Sensible Studio"},
+}
+DOCS_ROOT = SITES["docs"]["root"]
+HOME_ROOT = SITES["home"]["root"]
+SITE = DOCS_ROOT
+SOURCE = SITES["docs"]["source"]
+SITE_TITLE = SITES["docs"]["title"]
+# where the parts of the product are, for the links of the presentation site's header
+GITHUB = "https://github.com/Sensible-Studio/sensible-studio"
+DOCS_URL = "https://docs.sensiblestudio.io"
+DEMO_URL = "https://demo.sensiblestudio.io"
 CONF = "/conf/studio-docs"
 APPS = "/apps/studio-docs"
 COMPONENTS = "studio-docs/components"
@@ -142,16 +160,28 @@ def push_apps(studio):
 # ---------------------------------------------------------------------------------------------
 # /conf: two templates (the home page; a page with the sidebar) and their policies
 
-def template(name, title, description, lang_root, sidebar):
+def template(name, title, description, lang_root, sidebar, landing=False):
     page = COMPONENTS + "/page"
     path = TEMPLATES + "/" + name
     frame = {"jcr:primaryType": "nt:unstructured", "sling:resourceType": COMPONENTS + "/container"}
-    frame["header"] = {
-        "jcr:primaryType": "nt:unstructured", "sling:resourceType": COMPONENTS + "/header",
-        "brand": "Sensible Studio", "home": lang_root,
-        "topnav": {"jcr:primaryType": "nt:unstructured", "sling:resourceType": COMPONENTS + "/navigation",
-                   "navigationRoot": lang_root, "structureStart": 1, "structureDepth": 1, "collectAllPages": False},
-    }
+    if landing:
+        # the presentation site: no pages of its own to list; where the documentation, the demo and the
+        # source are, and the download
+        frame["header"] = {
+            "jcr:primaryType": "nt:unstructured", "sling:resourceType": COMPONENTS + "/header",
+            "brand": "Sensible Studio", "home": lang_root, "hideTag": True, "noNav": True,
+            "link1Label": "Documentation", "link1Url": DOCS_URL + "/en.html",
+            "link2Label": "Demo", "link2Url": DEMO_URL + "/",
+            "link3Label": "GitHub", "link3Url": GITHUB,
+            "actionLabel": "Download", "actionUrl": GITHUB + "/releases/latest",
+        }
+    else:
+        frame["header"] = {
+            "jcr:primaryType": "nt:unstructured", "sling:resourceType": COMPONENTS + "/header",
+            "brand": "Sensible Studio", "home": lang_root, "sourceLabel": "GitHub", "sourceUrl": GITHUB,
+            "topnav": {"jcr:primaryType": "nt:unstructured", "sling:resourceType": COMPONENTS + "/navigation",
+                       "navigationRoot": lang_root, "structureStart": 1, "structureDepth": 1, "collectAllPages": False},
+        }
     if sidebar:
         frame["navigation"] = {"jcr:primaryType": "nt:unstructured", "sling:resourceType": COMPONENTS + "/navigation",
                                "navigationRoot": lang_root, "structureStart": 1, "collectAllPages": True,
@@ -161,7 +191,7 @@ def template(name, title, description, lang_root, sidebar):
     frame["container"] = {"jcr:primaryType": "nt:unstructured", "sling:resourceType": COMPONENTS + "/container", "editable": True}
     frame["footer"] = {
         "jcr:primaryType": "nt:unstructured", "sling:resourceType": COMPONENTS + "/footer",
-        "text": "Sensible Studio is open source, under the Apache License 2.0. This documentation is written and published with Sensible Studio.",
+        "text": "Sensible Studio is open source, under the Apache License 2.0. This %s is written and published with Sensible Studio." % ("site" if landing else "documentation"),
         "legal": "Sensible Studio is an independent project. It is not affiliated with, endorsed by or sponsored by Adobe. "
                  "Adobe, Adobe Experience Manager and AEM are trademarks of Adobe Inc., named here only to describe compatibility.",
     }
@@ -185,7 +215,7 @@ def template(name, title, description, lang_root, sidebar):
 
 
 def push_conf(studio, lang):
-    lang_root = SITE + "/" + lang
+    lang_root = DOCS_ROOT + "/" + lang
     policy = "wcm/core/components/policy/policy"
     folder = {"jcr:primaryType": "sling:Folder"}
     conf = {
@@ -196,6 +226,8 @@ def push_conf(studio, lang):
                 "jcr:primaryType": "cq:Page",
                 "home-page": template("home-page", "Docs: home page", "Header, the page's content across the page, footer.", lang_root, False),
                 "docs-page": template("docs-page", "Docs: page", "Header, the sidebar with every page, the page's content, footer.", lang_root, True),
+                "landing-page": template("landing-page", "Docs: landing page", "The presentation site: header with the product's links and the download, the page's content, footer.",
+                                         HOME_ROOT + "/" + lang, False, landing=True),
             },
             "policies": {"jcr:primaryType": "cq:Page", "studio-docs": dict(folder, components=dict(
                 folder,
@@ -215,7 +247,7 @@ def push_conf(studio, lang):
     for part in ("templates", "policies"):
         studio.post("%s/settings/wcm/%s.modifyAce.html" % (CONF, part),
                     [("principalId", "everyone"), ("privilege@jcr:read", "granted")])
-    print("conf     %s: 2 templates, 3 policies, readable by everyone" % CONF)
+    print("conf     %s: 3 templates, 3 policies, readable by everyone" % CONF)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -356,6 +388,11 @@ class Page:
         return "/".join([lang_root] + self.segments)
 
 
+def external(target):
+    """A link that leaves the site: kept as it is, without the .html a page link gets."""
+    return bool(re.match(r"[a-z][a-z0-9+.-]*:", target))
+
+
 def directive(lines, i):
     """A ':::name ... :::' block at line i: (name, its lines, the line after)."""
     j = i + 1
@@ -374,7 +411,7 @@ def page_content(page, pages, lang_root):
         file, _, anchor = target.partition("#")
         resolved = os.path.normpath(os.path.join(os.path.dirname(page.relative), file)).replace(os.sep, "/")
         if resolved.lower().endswith(IMAGES):
-            if not os.path.isfile(os.path.join(HERE, "content", lang_root.rsplit("/", 1)[1], resolved)):
+            if not os.path.isfile(os.path.join(HERE, SOURCE, lang_root.rsplit("/", 1)[1], resolved)):
                 sys.exit("%s: shows %s, which is not a file" % (page.relative, target))
             return lang_root + "/" + resolved
         if resolved not in by_file:
@@ -397,7 +434,8 @@ def page_content(page, pages, lang_root):
         if rendered:
             add("text", text=rendered, textIsRich="true")
 
-    home = page.meta.get("layout") == "home"
+    layout = page.meta.get("layout", "")
+    home = layout in ("home", "landing")
     if not home:
         add("title", type="h1")     # the page's own title
     lines, pending, i = page.lines, [], 0
@@ -427,14 +465,27 @@ def page_content(page, pages, lang_root):
                 for which in ("primary", "secondary"):
                     if which in fields:
                         label, _, target = fields[which].partition("|")
-                        hero[which + "Label"], hero[which + "Link"] = label.strip(), page_link(target.strip())
+                        hero[which + "Label"] = label.strip()
+                        if external(target.strip()):
+                            hero[which + "Href"] = target.strip()
+                        else:
+                            hero[which + "Link"] = page_link(target.strip())
+                if "note" in fields:
+                    hero["note"] = fields["note"]
+                if "image" in fields:
+                    picture, _, alt = fields["image"].partition("|")
+                    hero["image"], hero["imageAlt"] = link(picture.strip()), alt.strip()
+                if fields.get("wide") == "true":
+                    hero["wide"] = True
                 add("hero", **hero)
             elif name == "cards":
                 cards = {}
                 for n, entry in enumerate(l for l in body if l.strip().startswith("- ")):
                     match = re.match(r"- \[([^\]]+)\]\(([^)]+)\):?\s*(.*)", entry.strip())
                     plain = re.match(r"- \*\*([^*]+)\*\*:?\s*(.*)", entry.strip())
-                    if match:
+                    if match and external(match.group(2)):
+                        card = {"jcr:title": match.group(1), "href": match.group(2), "text": match.group(3)}
+                    elif match:
                         card = {"jcr:title": match.group(1), "link": page_link(match.group(2)), "text": match.group(3)}
                     elif plain:
                         card = {"jcr:title": plain.group(1), "text": plain.group(2)}
@@ -455,7 +506,7 @@ def page_content(page, pages, lang_root):
     content = {
         "jcr:primaryType": "cq:PageContent",
         "jcr:title": page.meta["title"],
-        "cq:template": TEMPLATES + ("/home-page" if home else "/docs-page"),
+        "cq:template": TEMPLATES + {"home": "/home-page", "landing": "/landing-page"}.get(layout, "/docs-page"),
         "sling:resourceType": COMPONENTS + "/page",
         "root": {"jcr:primaryType": "nt:unstructured", "sling:resourceType": COMPONENTS + "/container", "container": container},
     }
@@ -467,9 +518,9 @@ def page_content(page, pages, lang_root):
 
 
 def read_pages(lang):
-    source = os.path.join(HERE, "content", lang)
+    source = os.path.join(HERE, SOURCE, lang)
     if not os.path.isdir(source):
-        sys.exit("no docs/content/%s" % lang)
+        sys.exit("no docs/%s/%s" % (SOURCE, lang))
     pages = []
     for folder, _, files in os.walk(source):
         for name in files:
@@ -498,7 +549,7 @@ def existing_pages(studio, path):
 
 def image_files(lang):
     """The pictures of a language: the files of its images folder, as (name, path on disk)."""
-    folder = os.path.join(HERE, "content", lang, "images")
+    folder = os.path.join(HERE, SOURCE, lang, "images")
     if not os.path.isdir(folder):
         return []
     return [(name, os.path.join(folder, name)) for name in sorted(os.listdir(folder)) if name.lower().endswith(IMAGES)]
@@ -532,7 +583,7 @@ def push_content(studio, lang):
     if not studio.exists(SITE):
         studio.post(SITE, [("jcr:primaryType", "cq:Page")])
     # the site's own node: its configuration, and where a visitor of the bare address is sent
-    for name, value in (("jcr:title", "Sensible Studio documentation"), ("cq:conf", CONF), ("sling:configRef", CONF),
+    for name, value in (("jcr:title", SITE_TITLE), ("cq:conf", CONF), ("sling:configRef", CONF),
                         ("cq:redirectTarget", lang_root), ("cq:allowedTemplates", TEMPLATES + "/.*")):
         studio.post(SITE + "/jcr:content", [(name, value)])
     wanted = set()
@@ -606,7 +657,10 @@ def main():
     parser.add_argument("--url", default=os.environ.get("STUDIO_URL", "http://localhost:4502"))
     parser.add_argument("--user", default=os.environ.get("STUDIO_USER", "admin:admin"))
     parser.add_argument("--lang", default="en")
+    parser.add_argument("--site", default="docs", choices=sorted(SITES))
     args = parser.parse_args()
+    global SITE, SOURCE, SITE_TITLE
+    SITE, SOURCE, SITE_TITLE = SITES[args.site]["root"], SITES[args.site]["source"], SITES[args.site]["title"]
     steps = args.steps or ["apps", "conf", "content", "check"]
     unknown = [s for s in steps if s not in ("apps", "conf", "content", "publish", "check")]
     if unknown:

@@ -9,7 +9,7 @@ DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )/.." && pwd )"
 cd "$DIR"
 
 # Java 21 (WKND's core bundle requires JavaSE 21); falls back to 17, then 11
-if [ -z "$JAVA_HOME" ] || [ $("$JAVA_HOME/bin/java" -version 2>&1 | head -1 | awk -F '"' '{print $2}' | cut -d'.' -f1) -lt 21 ]; then
+if [ -z "$JAVA_HOME" ] || [ $("$JAVA_HOME/bin/java" -version 2>&1 | awk -F '"' '/version/ {print $2; exit}' | cut -d'.' -f1) -lt 21 ]; then
     if [ -x "/usr/libexec/java_home" ]; then
         DETECTED_JAVA="$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17 2>/dev/null || /usr/libexec/java_home -v 11 2>/dev/null || true)"
         if [ -n "$DETECTED_JAVA" ]; then
@@ -165,7 +165,7 @@ setup() {
     need zip "the zip command"
     need unzip "the unzip command"
     local java_major
-    java_major=$("$JAVA_BIN" -version 2>&1 | head -1 | awk -F '"' '{print $2}' | cut -d'.' -f1)
+    java_major=$("$JAVA_BIN" -version 2>&1 | awk -F '"' '/version/ {print $2; exit}' | cut -d'.' -f1)
     if [ -z "$java_major" ] || [ "$java_major" -lt 21 ]; then
         echo "❌ Java 21 or newer is needed (found: ${java_major:-none}). Set JAVA_HOME to one."; exit 1
     fi

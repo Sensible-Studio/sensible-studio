@@ -1,0 +1,24 @@
+# Sensible Studio with the Weekender demo site, on http://localhost:4502 (admin / admin).
+#
+#   docker compose up -d          build the image (the first time, about fifteen minutes) and start
+#   docker compose logs -f        follow the start: the first one takes two to three minutes
+#   docker compose down           stop; the content stays in the volume "studio-data"
+#   docker compose down -v        stop and forget the content
+#
+# For trying Sensible Studio on your own machine: the password is admin, and the instance answers on
+# every address of the machine. Do not run it like this where others can reach it.
+services:
+  author:
+    build: .
+    image: sensible-studio:local
+    ports:
+      - "4502:4502"
+    environment:
+      # false: the product without the demo site
+      STUDIO_DEMO: "true"
+    volumes:
+      - studio-data:/var/lib/sensible-studio
+    restart: unless-stopped
+
+volumes:
+  studio-data:

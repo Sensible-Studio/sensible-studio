@@ -1,0 +1,81 @@
+---
+title: Sensible Studio
+description: Sensible Studio is an open source content management system that runs your AEM projects as they are: pages, components, media, publishing and a cache of its own, on Apache Sling. Download it, or run it with Docker.
+layout: landing
+---
+
+:::hero
+eyebrow: Open source · Apache License 2.0
+title: The content platform that runs your AEM projects
+text: Sensible Studio installs the bundles, components and content packages of an Adobe Experience Manager project as they are, on Apache Sling and Jackrabbit Oak. Authors get one fast window for pages, media and publishing; developers keep the project they have.
+primary: Download | https://github.com/Sensible-Studio/sensible-studio/releases/latest
+secondary: See the demo site | https://demo.sensiblestudio.io/
+note: For Linux and macOS. Needs Java 21, or only Docker.
+image: images/home-editor.webp | The page editor of Sensible Studio, with an article of the Weekender demo site open
+wide: true
+:::
+
+## Get it running
+
+### With Docker
+
+The simplest way to try it: an author instance with the Weekender demo site, built from the repository on your machine.
+
+```
+git clone https://github.com/Sensible-Studio/sensible-studio.git
+cd sensible-studio
+docker compose up -d
+```
+
+The first build takes about fifteen minutes, the first start two or three more. Then open `http://localhost:4502` and sign in as `admin`, password `admin`. The content is kept in a Docker volume between restarts.
+
+### From a release
+
+Download the archive for your system from the [releases](https://github.com/Sensible-Studio/sensible-studio/releases/latest), unpack it, and start. It needs Java 21 and nothing else.
+
+```
+tar -xzf sensible-studio-<version>-linux-x64.tar.gz
+cd sensible-studio-<version>-linux-x64
+bin/studio setup --demo
+bin/studio start
+```
+
+The [installation guide](https://docs.sensiblestudio.io/en/getting-started/install.html) covers a publish instance, the Live cache in front of it, building from source and running on a server.
+
+## What is in it
+
+:::cards
+- [Pages and the page editor](https://docs.sensiblestudio.io/en/author/page-editor.html): Edit in place, drag components, lay out for each screen size, preview as a visitor, and keep every version.
+- [Media](https://docs.sensiblestudio.io/en/author/media.html): Images, video and documents with renditions made by a native service, focus crops, metadata and delivery by URL.
+- [Content Fragments](https://docs.sensiblestudio.io/en/author/content-fragments.html): Structured content on models of your own, for pages and for applications over GraphQL.
+- [Several sites and languages](https://docs.sensiblestudio.io/en/author/sync.html): Linked copies per country or brand, kept in sync, and translations by a provider of your choice.
+- [Flows, releases and publishing](https://docs.sensiblestudio.io/en/author/publishing.html): Reviews that land in an Inbox, releases that go live on a date, publishing with what a page needs.
+- [The Live cache](https://docs.sensiblestudio.io/en/developer/live-cache.html): A cache in front of the live site that knows what each publication changes, and tells a CDN.
+- [Personalization and forms](https://docs.sensiblestudio.io/en/author/personalization.html): A different experience for each audience, measured against a goal; forms built from components.
+- [APIs and your own code](https://docs.sensiblestudio.io/en/developer/apis.html): Sling's HTTP API, GraphQL, OAuth for applications, and OSGi bundles of your own: flow steps, servlets, translation providers.
+:::
+
+![Pages: the site's tree in columns, and the inspector of the selected page](images/home-pages.webp)
+
+## Your AEM project, as it is
+
+A project built for AEM is its OSGi bundles, its HTL components and dialogs, and its content packages. Sensible Studio reads the same format: the Core Components, editable templates and policies, the Sling Models, the workflow API, content fragment models and GraphQL. Adobe's WKND reference site and the Core Components are the test it has to pass on every change.
+
+What is different is everything a person touches: an authoring interface written for people who use it all day, a media service, publishing and a cache server of its own. [Run an existing AEM project](https://docs.sensiblestudio.io/en/developer/aem-projects.html) says what installs as it is, what has another name, and how to check a project before moving it.
+
+## The demo site
+
+Weekender is a travel magazine built the way an AEM project is built: a core bundle, components on the Core Components, editable templates, content fragments and experience fragments, in several countries and languages. Its texts are its own and its photos are freely licensed.
+
+:::cards
+- [Visit the demo site](https://demo.sensiblestudio.io/): Weekender as visitors see it, served by Sensible Studio's publish instance and Live cache.
+- [Weekender on GitHub](https://github.com/Sensible-Studio/weekender): The project's source and its releases, to install on your own instance or to read as an example.
+:::
+
+![Media: the photos of an article, with a content fragment beside them](images/home-media.webp)
+
+## Open source
+
+Sensible Studio is released under the Apache License 2.0. The source, the releases and the issue tracker are on [GitHub](https://github.com/Sensible-Studio/sensible-studio). The [documentation](https://docs.sensiblestudio.io/en.html) has a guide for authors and one for developers and operators.
+
+The photos in the pictures on this site are from Wikimedia Commons, under free licences; their authors are credited in [Weekender's list of images](https://github.com/Sensible-Studio/weekender/blob/main/IMAGES.md).

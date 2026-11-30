@@ -1,0 +1,16 @@
+# What the image's build does not need: the machine's own instances and builds, and git's history.
+.git
+.github
+.idea
+.vscode
+.studio-transfer
+instances
+dist
+wknd
+qa
+**/target
+**/node_modules
+author-ui/dist
+author-ui/dist-package
+docs/content/*/images
+**/.DS_Store

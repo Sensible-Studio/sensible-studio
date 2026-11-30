@@ -31,7 +31,7 @@ FARM_KEY="${STUDIO_LOGIN_KEY:-$DIR/instances/farm/login.key}"
 
 # the same Java as the author: 21 or newer (the WKND core bundle requires JavaSE 21; on an older JVM it
 # does not resolve and every WKND page fails with "ImageList cannot be resolved to a type")
-if [ -z "$JAVA_HOME" ] || [ "$("$JAVA_HOME/bin/java" -version 2>&1 | head -1 | awk -F '"' '{print $2}' | cut -d'.' -f1)" -lt 21 ]; then
+if [ -z "$JAVA_HOME" ] || [ "$("$JAVA_HOME/bin/java" -version 2>&1 | awk -F '"' '/version/ {print $2; exit}' | cut -d'.' -f1)" -lt 21 ]; then
     if [ -x /usr/libexec/java_home ]; then
         DETECTED_JAVA="$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17 2>/dev/null || true)"
         [ -n "$DETECTED_JAVA" ] && export JAVA_HOME="$DETECTED_JAVA"
@@ -141,7 +141,7 @@ start() {
     if [ -f "$PID_FILE" ] && kill -0 "$(cat "$PID_FILE")" 2>/dev/null; then
         echo "Publish already running (pid $(cat "$PID_FILE"))"; exit 0
     fi
-    echo "🚀 Starting Sensible Studio publish on port $PORT (home $PUBLISH_HOME, $("$JAVA_BIN" -version 2>&1 | head -1))..."
+    echo "🚀 Starting Sensible Studio publish on port $PORT (home $PUBLISH_HOME, $("$JAVA_BIN" -version 2>&1 | grep version | head -1))..."
     nohup "$JAVA_BIN" -jar "$JAR_PATH" -p "$PORT" -r publish -c "$PUBLISH_HOME" > "$PUBLISH_HOME/logs/stdout.log" 2>&1 &
     echo $! > "$PID_FILE"
     echo "   pid $(cat "$PID_FILE"); log: $PUBLISH_HOME/logs/stdout.log"

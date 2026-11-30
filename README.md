@@ -12,6 +12,16 @@ Authors create and publish pages, media and structured content. Developers build
 
 ## Quick start
 
+**With Docker** (nothing else to install): an author instance with the Weekender demo site.
+
+```
+git clone https://github.com/Sensible-Studio/sensible-studio.git
+cd sensible-studio
+docker compose up -d        # the first build takes about fifteen minutes
+```
+
+Then open http://localhost:4502. The content is kept in the volume `studio-data`; `docker compose down -v` forgets it.
+
 **From a release** (you need Java 21, nothing else): download the archive for your system from [Releases](https://github.com/Sensible-Studio/sensible-studio/releases), unpack it, and
 
 ```
@@ -30,13 +40,13 @@ bin/studio-live start       # the Live cache: http://localhost:4520
 
 ## Documentation
 
-The documentation is in [`docs/content/en`](docs/content/en), as Markdown:
+The documentation, at [docs.sensiblestudio.io](https://docs.sensiblestudio.io), is in [`docs/content/en`](docs/content/en), as Markdown:
 
 - [Getting started](docs/content/en/getting-started/index.md): install, a tour of the interface, your first page.
 - [Author guide](docs/content/en/author/index.md): everything an author, editor or administrator does.
 - [Developer guide](docs/content/en/developer/index.md): architecture, running an AEM project, components, APIs, the Live cache, putting it on a server.
 
-It is also a site built with Sensible Studio itself: `python3 docs/build.py` writes it into a running instance, at `/content/studio-docs/en.html`.
+It is also a site built with Sensible Studio itself: `python3 docs/build.py` writes it into a running instance, at `/content/studio-docs/en.html`. The same script builds the presentation site of [sensiblestudio.io](https://sensiblestudio.io) from [`docs/home`](docs/home/en/index.md): `python3 docs/build.py --site home`.
 
 ## What is in the repository
 

@@ -4,9 +4,31 @@ description: Install Sensible Studio from a release or build it from source, the
 order: 10
 ---
 
-There are two ways to get a running instance. A **release** is everything built already: unpack it and start. Building **from source** is for people who want to change the product, or run the latest code.
+There are three ways to get a running instance. **Docker** is the quickest way to try it: one command, nothing else to install. A **release** is everything built already: unpack it and start. Building **from source** is for people who want to change the product, or run the latest code.
 
-Either way you end with the same folder layout and the same commands, so everything after "Start the author instance" applies to both.
+A release and a build from source end with the same folder layout and the same commands, so everything after "Start the author instance" applies to both.
+
+## With Docker
+
+You need Docker (Docker Desktop on macOS and Windows) with about 4 GB of memory for it, and git.
+
+```
+git clone https://github.com/Sensible-Studio/sensible-studio.git
+cd sensible-studio
+docker compose up -d
+```
+
+The first `up` builds the image from the repository, as a release is built, for your machine's processor: about fifteen minutes. The first start then sets up the instance with the Weekender demo site and takes two or three minutes; `docker compose logs -f` shows it. Open `http://localhost:4502` and sign in as `admin`, password `admin`.
+
+| | |
+|---|---|
+| `docker compose down` | Stops it. The content stays in the volume `studio-data` |
+| `docker compose down -v` | Stops it and forgets the content |
+| `docker compose up -d --build` | After `git pull`: a new image. The content in the volume is kept, and what changed is installed at the next start |
+
+The container is one author instance, with the media service inside it. Set `STUDIO_DEMO: "false"` in `compose.yml`, before the first start, for the product without the demo site. Videos and Office documents get no previews in the container: it has neither ffmpeg nor LibreOffice.
+
+This is for trying Sensible Studio on your own machine: the password is `admin` and the instance answers on every address of the machine. For a server, see [On a server](../developer/server.md).
 
 ## From a release
 

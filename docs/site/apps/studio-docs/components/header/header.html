@@ -1,12 +1,18 @@
 <header class="docs-header">
-    <button class="docs-header__menu" type="button" aria-label="Menu" aria-expanded="false" data-docs-menu>
+    <button class="docs-header__menu" type="button" aria-label="Menu" aria-expanded="false" data-docs-menu data-sly-test="${!properties.noNav}">
         <span></span><span></span><span></span>
     </button>
     <a class="docs-header__brand" href="${properties.home @ extension='html'}">
         <span class="docs-header__mark" aria-hidden="true"></span>
         <span class="docs-header__name">${properties.brand || 'Sensible Studio'}</span>
-        <span class="docs-header__tag">Docs</span>
+        <span class="docs-header__tag" data-sly-test="${!properties.hideTag}">${properties.tag || 'Docs'}</span>
     </a>
-    <div class="docs-header__nav" data-sly-resource="${'topnav' @ resourceType='studio-docs/components/navigation'}"></div>
+    <div class="docs-header__nav" data-sly-test="${!properties.noNav}" data-sly-resource="${'topnav' @ resourceType='studio-docs/components/navigation'}"></div>
+    <nav class="docs-header__links" aria-label="Sensible Studio" data-sly-test="${properties.link1Label}">
+        <a href="${properties.link1Url}">${properties.link1Label}</a>
+        <a data-sly-test="${properties.link2Label}" href="${properties.link2Url}">${properties.link2Label}</a>
+        <a data-sly-test="${properties.link3Label}" href="${properties.link3Url}" rel="noopener">${properties.link3Label}</a>
+    </nav>
     <a class="docs-header__source" data-sly-test="${properties.sourceUrl}" href="${properties.sourceUrl}" rel="noopener">${properties.sourceLabel || 'Source'}</a>
+    <a class="docs-button docs-button--primary docs-header__action" data-sly-test="${properties.actionLabel}" href="${properties.actionUrl}">${properties.actionLabel}</a>
 </header>
