@@ -10,7 +10,7 @@ title: The content platform that runs your AEM projects
 text: Sensible Studio installs the bundles, components and content packages of an Adobe Experience Manager project as they are, on Apache Sling and Jackrabbit Oak. Authors get one fast window for pages, media and publishing; developers keep the project they have.
 primary: Download | https://github.com/Sensible-Studio/sensible-studio/releases/latest
 secondary: See the demo site | https://demo.sensiblestudio.io/
-note: For Linux and macOS. Needs Java 21, or only Docker.
+note: For Linux and macOS with Java 21, or anywhere Docker runs.
 image: images/home-editor.webp | The page editor of Sensible Studio, with an article of the Weekender demo site open
 wide: true
 :::
@@ -19,15 +19,13 @@ wide: true
 
 ### With Docker
 
-The simplest way to try it: an author instance with the Weekender demo site, built from the repository on your machine.
+The simplest way to try it: one command gives you an author instance with the Weekender demo site, for Intel and ARM machines alike.
 
 ```
-git clone https://github.com/Sensible-Studio/sensible-studio.git
-cd sensible-studio
-docker compose up -d
+docker run -d --name sensible-studio -p 4502:4502 -v studio-data:/var/lib/sensible-studio ghcr.io/sensible-studio/sensible-studio
 ```
 
-The first build takes about fifteen minutes, the first start two or three more. Then open `http://localhost:4502` and sign in as `admin`, password `admin`. The content is kept in a Docker volume between restarts.
+The first start takes two or three minutes. Then open `http://localhost:4502` and sign in as `admin`, password `admin`. The content is kept in the Docker volume `studio-data` between restarts.
 
 ### From a release
 

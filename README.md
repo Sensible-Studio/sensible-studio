@@ -15,12 +15,10 @@ Authors create and publish pages, media and structured content. Developers build
 **With Docker** (nothing else to install): an author instance with the Weekender demo site.
 
 ```
-git clone https://github.com/Sensible-Studio/sensible-studio.git
-cd sensible-studio
-docker compose up -d        # the first build takes about fifteen minutes
+docker run -d --name sensible-studio -p 4502:4502 -v studio-data:/var/lib/sensible-studio ghcr.io/sensible-studio/sensible-studio
 ```
 
-Then open http://localhost:4502. The content is kept in the volume `studio-data`; `docker compose down -v` forgets it.
+Then open http://localhost:4502. To build the image from this repository instead: `docker compose up -d`.
 
 **From a release** (you need Java 21, nothing else): download the archive for your system from [Releases](https://github.com/Sensible-Studio/sensible-studio/releases), unpack it, and
 

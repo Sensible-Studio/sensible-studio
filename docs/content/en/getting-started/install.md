@@ -10,23 +10,25 @@ A release and a build from source end with the same folder layout and the same c
 
 ## With Docker
 
-You need Docker (Docker Desktop on macOS and Windows) with about 4 GB of memory for it, and git.
+You need Docker (Docker Desktop on macOS and Windows) with about 4 GB of memory for it.
 
 ```
-git clone https://github.com/Sensible-Studio/sensible-studio.git
-cd sensible-studio
-docker compose up -d
+docker run -d --name sensible-studio -p 4502:4502 -v studio-data:/var/lib/sensible-studio ghcr.io/sensible-studio/sensible-studio
 ```
 
-The first `up` builds the image from the repository, as a release is built, for your machine's processor: about fifteen minutes. The first start then sets up the instance with the Weekender demo site and takes two or three minutes; `docker compose logs -f` shows it. Open `http://localhost:4502` and sign in as `admin`, password `admin`.
+The image (`ghcr.io/sensible-studio/sensible-studio`, for amd64 and arm64) is built for every release. The first start sets up the instance with the Weekender demo site and takes two or three minutes; `docker logs -f sensible-studio` shows it. Open `http://localhost:4502` and sign in as `admin`, password `admin`.
 
 | Command | What it does |
 |---|---|
-| `docker compose down` | Stops it. The content stays in the volume `studio-data` |
-| `docker compose down -v` | Stops it and forgets the content |
-| `docker compose up -d --build` | After `git pull`: a new image. The content in the volume is kept, and what changed is installed at the next start |
+| `docker stop sensible-studio` / `docker start sensible-studio` | Stops it and starts it again. The content stays in the volume `studio-data` |
+| `docker rm -f sensible-studio && docker pull ghcr.io/sensible-studio/sensible-studio` | A newer release: run the command above again afterwards. The content in the volume is kept, and what changed is installed at the start |
+| `docker volume rm studio-data` | Forgets the content (after removing the container) |
 
-The container is one author instance, with the media service inside it. Set `STUDIO_DEMO: "false"` in `compose.yml`, before the first start, for the product without the demo site. Videos and Office documents get no previews in the container: it has neither ffmpeg nor LibreOffice.
+Add `-e STUDIO_DEMO=false`, before the first start, for the product without the demo site. A tag such as `:0.1.2` instead of the default `:latest` keeps you on one release.
+
+**From the repository instead**: `git clone https://github.com/Sensible-Studio/sensible-studio.git`, then `docker compose up -d` in it builds the image from the source on your machine (about fifteen minutes the first time) and starts it the same way; `docker compose down` stops it.
+
+The container is one author instance, with the media service inside it. Videos and Office documents get no previews in it: it has neither ffmpeg nor LibreOffice.
 
 This is for trying Sensible Studio on your own machine: the password is `admin` and the instance answers on every address of the machine. For a server, see [On a server](../developer/server.md).
 
