@@ -139,6 +139,20 @@ need() {
     command -v "$1" >/dev/null 2>&1 || { echo "❌ $1 is needed: $2"; exit 1; }
 }
 
+# A zip from the web, kept in the install folder: downloaded under another name and moved into place
+# when complete, with a few retries, and downloaded again when what is there is not a whole zip (a
+# download cut off half way used to stay, and every later setup stopped at unzip).
+fetch_zip() {
+    local url="$1" dest="$2"
+    if [ -s "$dest" ] && unzip -tqq "$dest" >/dev/null 2>&1; then
+        return 0
+    fi
+    rm -f "$dest" "$dest.part"
+    curl -fL --retry 4 --retry-delay 3 --progress-bar -o "$dest.part" "$url" || { rm -f "$dest.part"; echo "❌ Could not download $url"; exit 1; }
+    unzip -tqq "$dest.part" >/dev/null 2>&1 || { rm -f "$dest.part"; echo "❌ $url did not arrive whole; run setup again"; exit 1; }
+    mv -f "$dest.part" "$dest"
+}
+
 setup() {
     local install="$AUTHOR_HOME/install" wknd=0 demo=0 arg
     for arg in "$@"; do
@@ -235,7 +249,7 @@ add_wknd() {
     need curl "to download WKND"
     need unzip "the unzip command"
     local pack="$install/aem-guides-wknd.all-$WKND_VERSION.zip"
-    [ -s "$pack" ] || curl -fL --progress-bar -o "$pack" "$WKND_URL"
+    fetch_zip "$WKND_URL" "$pack"
     for inner in ui.content ui.content.sample; do
         unzip -p "$pack" "jcr_root/apps/wknd-packages/content/install/aem-guides-wknd.$inner-$WKND_VERSION.zip" > "$install/aem-guides-wknd.$inner-$WKND_VERSION.zip"
     done
@@ -249,7 +263,7 @@ add_demo() {
     need curl "to download Weekender"
     need unzip "the unzip command"
     local pack="$install/weekender.all-$DEMO_VERSION.zip"
-    [ -s "$pack" ] || curl -fL --progress-bar -o "$pack" "$DEMO_URL"
+    fetch_zip "$DEMO_URL" "$pack"
     for inner in weekender-packages/content/install/weekender.ui.content weekender-packages/content/install/weekender.ui.content.sample \
                  weekender-vendor-packages/content/install/weekender-shared.ui.content; do
         unzip -p "$pack" "jcr_root/apps/$inner-$DEMO_VERSION.zip" > "$install/$(basename "$inner")-$DEMO_VERSION.zip"
