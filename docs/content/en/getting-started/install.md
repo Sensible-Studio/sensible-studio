@@ -24,7 +24,7 @@ The image (`ghcr.io/sensible-studio/sensible-studio`, for amd64 and arm64) is bu
 | `docker rm -f sensible-studio && docker pull ghcr.io/sensible-studio/sensible-studio` | A newer release: run the command above again afterwards. The content in the volume is kept, and what changed is installed at the start |
 | `docker volume rm studio-data` | Forgets the content (after removing the container) |
 
-Add `-e STUDIO_DEMO=false`, before the first start, for the product without the demo site. A tag such as `:0.1.2` instead of the default `:latest` keeps you on one release.
+Add `-e STUDIO_DEMO=false`, before the first start, for the product without the demo site. A tag such as `:1.0.0` instead of the default `:latest` keeps you on one release.
 
 **From the repository instead**: `git clone https://github.com/Sensible-Studio/sensible-studio.git`, then `docker compose up -d` in it builds the image from the source on your machine (about fifteen minutes the first time) and starts it the same way; `docker compose down` stops it.
 

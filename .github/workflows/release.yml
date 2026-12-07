@@ -1,6 +1,6 @@
 # Builds the release archives and attaches them to a GitHub release.
 #
-#   git tag v0.1.0 && git push origin v0.1.0
+#   git tag v1.0.0 && git push origin v1.0.0     (notes from release-notes/v1.0.0.md, if there is one)
 #
 # One archive per system (bin/studio dist): the Java parts are the same in each, the media service and
 # the Live cache are compiled for that system. Run it by hand (Actions > Release > Run workflow) to
@@ -29,7 +29,7 @@ jobs:
       matrix:
         # Linux on the oldest Ubuntu GitHub still offers: the media service and the Live cache link the
         # system's C library, and a program built on a newer one does not start on an older system
-        # (v0.1.3, built on ubuntu-latest, needed glibc 2.43; Ubuntu 24.04 has 2.39)
+        # (a build on ubuntu-latest needed glibc 2.43 in December 2026; Ubuntu 24.04 has 2.39)
         os: [ubuntu-22.04, macos-latest]
     steps:
       - uses: actions/checkout@v4
@@ -93,6 +93,8 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
       - uses: actions/download-artifact@v4
         with:
           path: dist
@@ -102,7 +104,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # notes written for the release in release-notes/<tag>.md; without them, GitHub's list of changes
+          if [ -f "release-notes/$GITHUB_REF_NAME.md" ]; then notes=(--notes-file "release-notes/$GITHUB_REF_NAME.md"); else notes=(--generate-notes); fi
           gh release create "$GITHUB_REF_NAME" dist/* \
             --repo "$GITHUB_REPOSITORY" \
             --title "Sensible Studio ${GITHUB_REF_NAME#v}" \
-            --generate-notes
+            "${notes[@]}"

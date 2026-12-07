@@ -277,7 +277,7 @@ add_demo() {
 # Unpacked, "bin/studio start" is enough: it needs Java 21 and nothing else.
 dist() {
     local version="$1"
-    [ -n "$version" ] || { echo "Usage: bin/studio dist <version>   (for example: bin/studio dist 0.1.0)"; exit 1; }
+    [ -n "$version" ] || { echo "Usage: bin/studio dist <version>   (for example: bin/studio dist 1.0.0)"; exit 1; }
     [ -z "$RELEASE" ] || { echo "This folder is a release already ($RELEASE): run dist from a clone of the repository."; exit 1; }
     need tar "the tar command"
     local os arch name out stage
