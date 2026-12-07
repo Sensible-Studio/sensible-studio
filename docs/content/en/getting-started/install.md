@@ -47,7 +47,7 @@ bin/studio start
 
 The first start sets the instance up from the release's own files, and downloads Apache Sling itself from Maven Central (about 100 MB, once). For Weekender, the demo site the examples in this documentation use, run `bin/studio setup --demo` before the first start.
 
-The archive holds the launcher, the install folder, the media service and the Live cache compiled for that system, the scripts, the Apache configuration and this documentation. `ffmpeg` and LibreOffice are still optional extras of the machine; see the table below.
+The Linux archive runs on Ubuntu 22.04, Debian 12 and newer systems (the media service and the Live cache need glibc 2.35 or later). The archive holds the launcher, the install folder, the media service and the Live cache compiled for that system, the scripts, the Apache configuration and this documentation. `ffmpeg` and LibreOffice are still optional extras of the machine; see the table below.
 
 Continue at [Start the author instance](#start-the-author-instance).
 

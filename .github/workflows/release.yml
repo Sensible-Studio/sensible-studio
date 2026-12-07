@@ -27,7 +27,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        # Linux on the oldest Ubuntu GitHub still offers: the media service and the Live cache link the
+        # system's C library, and a program built on a newer one does not start on an older system
+        # (v0.1.3, built on ubuntu-latest, needed glibc 2.43; Ubuntu 24.04 has 2.39)
+        os: [ubuntu-22.04, macos-latest]
     steps:
       - uses: actions/checkout@v4
 
@@ -53,7 +56,7 @@ jobs:
             ~/.cargo/git
             dam-service/target
             live-service/target
-          key: cargo-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('dam-service/Cargo.lock', 'live-service/Cargo.lock') }}
+          key: cargo-${{ matrix.os }}-${{ runner.arch }}-${{ hashFiles('dam-service/Cargo.lock', 'live-service/Cargo.lock') }}
 
       - name: Version
         id: version
@@ -67,6 +70,14 @@ jobs:
 
       - name: Build the archive
         run: bin/studio dist "${{ steps.version.outputs.value }}"
+
+      - name: Which C library the Linux programs need
+        if: runner.os == 'Linux'
+        run: |
+          mkdir -p /tmp/check && tar -xzf dist/*.tar.gz -C /tmp/check
+          for b in /tmp/check/*/lib/bin/*; do
+            echo "$(basename "$b") needs $(objdump -T "$b" | grep -o 'GLIBC_2\.[0-9]*' | sort -t. -k2 -n -u | tail -1)"
+          done
 
       - uses: actions/upload-artifact@v4
         with:
