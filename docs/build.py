@@ -600,6 +600,9 @@ def push_content(studio, lang):
         content = page_content(page, pages, lang_root)
         if not page.segments:
             content["jcr:language"] = lang
+            # Generate Sitemap: <lang>.sitemap.xml lists the language's pages, and the site's
+            # <site>.robots.txt names it (the server answers /sitemap.xml and /robots.txt with them)
+            content["sling:sitemapRoot"] = True
         studio.import_node(path, "jcr:content", content)
     # the order of the sidebar is the order of the pages in the repository
     for page in pages:
