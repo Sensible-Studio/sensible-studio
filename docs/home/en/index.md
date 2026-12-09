@@ -83,21 +83,8 @@ Weekender is a travel magazine built the way an AEM project is built: a core bun
 
 ![Media: the photos of an article, with a content fragment beside them](images/home-media.webp)
 
-## Everything in one place
-
-:::cards
-- [Source code](https://github.com/Sensible-Studio/sensible-studio): The whole product on GitHub: the Sling application, the authoring interface, the media service and the Live cache, with the build that makes a release.
-- [Releases](https://github.com/Sensible-Studio/sensible-studio/releases/latest): Ready archives for Linux (x64) and macOS (Apple silicon), with a checksum and the notes of each version.
-- [Docker image](https://github.com/Sensible-Studio/sensible-studio/pkgs/container/sensible-studio): ghcr.io/sensible-studio/sensible-studio, for Intel and ARM machines: an author instance with the demo site in one command.
-- [Issues](https://github.com/Sensible-Studio/sensible-studio/issues): Report a bug, ask for something missing, or see what is being worked on.
-- [Documentation](https://docs.sensiblestudio.io/en.html): Installing and running, a guide for authors, and one for developers and operators.
-- [Demo site](https://demo.sensiblestudio.io/): Weekender as visitors see it, served by a publish instance and the Live cache.
-- [Weekender source](https://github.com/Sensible-Studio/weekender): The demo site as an AEM project: core bundle, components, templates, content and fragments, to read or to copy.
-- [Weekender releases](https://github.com/Sensible-Studio/weekender/releases/latest): The demo site in one package (weekender.all), to install on an instance of your own.
-:::
-
 ## Open source
 
-Sensible Studio is released under the Apache License 2.0; Weekender is under the MIT License.
+Sensible Studio is released under the Apache License 2.0; Weekender is under the MIT License. The source, the releases, the Docker image and the issue tracker are all linked from [one page](https://sensiblestudio.io/github).
 
 The photos in the pictures on this site are from Wikimedia Commons, under free licences; their authors are credited in [Weekender's list of images](https://github.com/Sensible-Studio/weekender/blob/main/IMAGES.md).

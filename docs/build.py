@@ -61,6 +61,7 @@ SITE_TITLE = SITES["docs"]["title"]
 GITHUB = "https://github.com/Sensible-Studio/sensible-studio"
 DOCS_URL = "https://docs.sensiblestudio.io"
 DEMO_URL = "https://demo.sensiblestudio.io"
+HOME_URL = "https://sensiblestudio.io"
 CONF = "/conf/studio-docs"
 APPS = "/apps/studio-docs"
 COMPONENTS = "studio-docs/components"
@@ -172,7 +173,7 @@ def template(name, title, description, lang_root, sidebar, landing=False):
             "brand": "Sensible Studio", "home": lang_root, "hideTag": True, "noNav": True,
             "link1Label": "Documentation", "link1Url": DOCS_URL + "/en.html",
             "link2Label": "Demo", "link2Url": DEMO_URL + "/",
-            "link3Label": "GitHub", "link3Url": GITHUB,
+            "link3Label": "GitHub", "link3Url": HOME_URL + "/github",
             "actionLabel": "Download", "actionUrl": GITHUB + "/releases/latest",
         }
     else:
